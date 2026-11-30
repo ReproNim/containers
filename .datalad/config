@@ -1242,3 +1242,6 @@
 [datalad "containers.bids-phys2bids"]
 	image = images/bids/bids-phys2bids--2.12.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.bids-nwb2bids"]
+	image = images/bids/bids-nwb2bids--0.9.0.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
