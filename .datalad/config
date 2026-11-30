@@ -1239,3 +1239,6 @@
 [datalad "containers.neurodesk-simcortex"]
 	image = images/neurodesk/neurodesk-simcortex--2.0.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.bids-phys2bids"]
+	image = images/bids/bids-phys2bids--2.12.0.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
