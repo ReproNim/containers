@@ -217,3 +217,31 @@ def test_get_oci_tag_records(monkeypatch: pytest.MonkeyPatch, auth: bool) -> Non
     tags = cs.Builder.get_docker_tag_records("ghcr.io/o/i")
     assert tags == [{"name": "1.0"}, {"name": "latest"}, {"name": "1.1-arm64"}]
     assert cs.select_last_version_tag(tags, "ghcr.io/o/i") == ("1.0", "1.0")
+
+
+@pytest.mark.ai_generated
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        # apps.yml
+        ('-   gh: bids-apps/afni_proc\n    dh: bids/afni_proc\n', ["bids/afni_proc"]),
+        ('  - gh: "a/b"\n    dh: "A/B_c"\n', ["A/B_c"]),
+        ("-   gh: a/b\n    ghcr: unfmontreal/skullduggery\n", ["ghcr.io/unfmontreal/skullduggery"]),
+        # commented out, e.g. the templates in those files
+        ('  #   dh: "user/repo"\n  #   ghcr: "owner/name" on ghcr.io\n', []),
+        ("#             url: https://hub.docker.com/r/??\n", []),
+        # converters.yml
+        (
+            "    -   name: pypi\n        url: https://pypi.org/project/phys2bids\n"
+            "    -   name: ghcr\n        url: https://ghcr.io/physiopy/phys2bids\n",
+            ["ghcr.io/physiopy/phys2bids"],
+        ),
+        (
+            "    -   name: dockerhub\n        url: https://hub.docker.com/r/cbinyu/bidsphysio/\n",
+            ["cbinyu/bidsphysio"],
+        ),
+        ("    repo_url: https://github.com/nipy/heudiconv\n", []),
+    ],
+)
+def test_find_bids_website_images(text: str, expected: list[str]) -> None:
+    assert cs.find_bids_website_images(text) == expected
