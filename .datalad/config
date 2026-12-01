@@ -1254,3 +1254,6 @@
 [datalad "containers.bids-bidsify"]
 	image = images/bids/bids-bidsify--0.3.7.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.bids-bidsphysio"]
+	image = images/bids/bids-bidsphysio--21.06.24.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
