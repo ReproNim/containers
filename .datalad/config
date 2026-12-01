@@ -1245,3 +1245,6 @@
 [datalad "containers.bids-nwb2bids"]
 	image = images/bids/bids-nwb2bids--0.9.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-protoqc"]
+	image = images/neurodesk/neurodesk-protoqc--0.1.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
