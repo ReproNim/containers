@@ -169,6 +169,26 @@ def split_arch_suffix(tag: str) -> tuple[str, Optional[str]]:
     return tag[: m.start()], ARCH_ALIASES[m["arch"].lower()]
 
 
+# Images in the lists of BIDS apps and converters of bids-website: values
+# of dh (Docker Hub) and ghcr (ghcr.io) keys, or URLs of the images there
+BIDS_WEBSITE_IMAGE_REGEX = re.compile(
+    r"""^(?!\s*\#).*?
+        (?:\b(?P<key>dh|ghcr):\s+["']?
+          |https://(?P<host>hub\.docker\.com/r|ghcr\.io)/)
+        (?P<image>[\w.-]+/[\w.-]+)""",
+    flags=re.MULTILINE | re.VERBOSE,
+)
+
+
+def find_bids_website_images(text: str) -> list[str]:
+    """Find images listed in a .yml of bids-website (data/tools/), with
+    the ones on ghcr.io prefixed with it."""
+    return [
+        ("ghcr.io/" if "ghcr" in (m["key"] or m["host"]) else "") + m["image"]
+        for m in BIDS_WEBSITE_IMAGE_REGEX.finditer(text)
+    ]
+
+
 def get_tag_archs(tag_record: dict[str, Any]) -> Optional[set[str]]:
     """Architectures of the Linux images behind a tag, as reported by
     Docker Hub in a record for the tag.  None if not known."""
@@ -790,6 +810,12 @@ def get_imagename(repoid: str, family: str, versiontag: str, familysuf: Optional
     return f"{familyname}--{versiontag}"
 
 
+# version_regex for the images listed on bids-website which need it
+BIDS_VERSION_REGEXES = {
+    "ghcr.io/con/nwb2bids": r"^v[0-9.]+$",  # there are also -minimal ones
+}
+
+
 @click.command()
 @click.option("--push", is_flag=True, show_default=True, default=False, help="Push upon completion.")
 @click.option("--image-groups", "-i", multiple=True, help="Specific image groups or individual images to build. Can be used multiple times.")
@@ -850,33 +876,29 @@ def main(push: bool, image_groups: tuple[str, ...], no_singularity_check: bool, 
             return True
         return False
 
-    # Build BIDS apps
+    # BIDS apps and converters, as listed on bids-website
     if should_build('bids-apps'):
-        r = retry_get(
-            "https://raw.githubusercontent.com/bids-standard/bids-website/main/data/tools/apps.yml"
-        )
-        for line in r.text.splitlines():
-            m = re.match(r" *dh:\s+(\S+)", line.rstrip("\n\r"))
-            if m:
-                dockerhubid = re.sub(r"[\"']", "", m[1])
-                if dockerhubid not in {"micalab/micapipe", "peerherholz/bidsonym"}:
-                    builder.generate_singularity_for_docker_image(dockerhubid, "bids")
+        for fname, skip in {
+            "apps.yml": {"micalab/micapipe"},
+            # those we already have under their own families
+            "converters.yml": {"nipy/heudiconv", "repronim/reproin"},
+        }.items():
+            r = retry_get(
+                f"https://raw.githubusercontent.com/bids-standard/bids-website/main/data/tools/{fname}"
+            )
+            for image in find_bids_website_images(r.text):
+                if image.lower() not in skip:
+                    # only_good_versions: we do not want unversioned "latest"
+                    builder.generate_singularity_for_docker_image(
+                        image, "bids", only_good_versions=True,
+                        version_regex=BIDS_VERSION_REGEXES.get(image))
 
         # LTS releases for some bids-apps. TODO later may be: check for having ALL versions
         builder.generate_singularity_for_docker_image("nipreps/fmriprep", version_regex=r"^v?20\.2\.[0-9]+$", family="bids", familysuf="20-2")
 
-    # Other BIDS-related images to stick along with bids: not listed in
-    # apps.yml above since not on Docker Hub or not a bids-app.
-    # Values are version_regex, if needed.
-    for image, version_regex in {
-        "ghcr.io/unfmontreal/skullduggery": None,  # bids-app
-        "bids/validator": None,
-        # converters
-        "ghcr.io/physiopy/phys2bids": None,
-        "ghcr.io/con/nwb2bids": r"^v[0-9.]+$",  # there are also -minimal ones
-    }.items():
-        if should_build('bids-apps', image):
-            builder.generate_singularity_for_docker_image(image, "bids", version_regex=version_regex)
+    # validator is not bids-app but we will stick it along with bids
+    if should_build('bids-apps', 'bids/validator'):
+        builder.generate_singularity_for_docker_image("bids/validator")
 
     # Additional ones from Poldrack
     if should_build('poldrack', 'poldracklab/ds003-example'):
