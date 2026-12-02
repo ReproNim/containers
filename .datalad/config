@@ -1263,3 +1263,6 @@
 [datalad "containers.bids-prfsynth"]
 	image = images/bids/bids-prfsynth--2.0.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.bids-prfanalyze-vista"]
+	image = images/bids/bids-prfanalyze-vista--2.3.1_3.1.2.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
