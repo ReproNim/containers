@@ -1275,3 +1275,6 @@
 [datalad "containers.bids-prfanalyze-popeye"]
 	image = images/bids/bids-prfanalyze-popeye--1.0.1.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.bids-prfreport"]
+	image = images/bids/bids-prfreport--2.0.0.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
