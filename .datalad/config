@@ -1260,3 +1260,6 @@
 [datalad "containers.bids-halfpipe"]
 	image = images/bids/bids-halfpipe--1.3.2.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.bids-prfsynth"]
+	image = images/bids/bids-prfsynth--2.0.0.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
