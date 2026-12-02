@@ -169,7 +169,7 @@ def split_arch_suffix(tag: str) -> tuple[str, Optional[str]]:
     return tag[: m.start()], ARCH_ALIASES[m["arch"].lower()]
 
 
-# Images in the lists of BIDS apps and converters of bids-website: values
+# Images in the lists of BIDS apps, converters and tools of bids-website: values
 # of dh (Docker Hub) and ghcr (ghcr.io) keys, or URLs of the images there
 BIDS_WEBSITE_IMAGE_REGEX = re.compile(
     r"""^(?!\s*\#).*?
@@ -876,12 +876,13 @@ def main(push: bool, image_groups: tuple[str, ...], no_singularity_check: bool, 
             return True
         return False
 
-    # BIDS apps and converters, as listed on bids-website
+    # BIDS apps, converters and other tools, as listed on bids-website
     if should_build('bids-apps'):
         for fname, skip in {
             "apps.yml": {"micalab/micapipe"},
             # those we already have under their own families
             "converters.yml": {"nipy/heudiconv", "repronim/reproin"},
+            "tools.yml": set(),
         }.items():
             r = retry_get(
                 f"https://raw.githubusercontent.com/bids-standard/bids-website/main/data/tools/{fname}"

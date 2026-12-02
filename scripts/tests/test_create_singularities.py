@@ -240,6 +240,13 @@ def test_get_oci_tag_records(monkeypatch: pytest.MonkeyPatch, auth: bool) -> Non
             "    -   name: dockerhub\n        url: https://hub.docker.com/r/cbinyu/bidsphysio/\n",
             ["cbinyu/bidsphysio"],
         ),
+        # tools.yml: could be a list of urls
+        (
+            "    -   name: dockerhub\n        url:\n"
+            "        -   https://hub.docker.com/r/garikoitz/prfsynth\n"
+            "        -   https://hub.docker.com/r/garikoitz/prfanalyze-vista\n",
+            ["garikoitz/prfsynth", "garikoitz/prfanalyze-vista"],
+        ),
         ("    repo_url: https://github.com/nipy/heudiconv\n", []),
     ],
 )
