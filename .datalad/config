@@ -1266,3 +1266,6 @@
 [datalad "containers.bids-prfanalyze-vista"]
 	image = images/bids/bids-prfanalyze-vista--2.3.1_3.1.2.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.bids-prfanalyze-afni"]
+	image = images/bids/bids-prfanalyze-afni--2.0.0_3.1.0.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
