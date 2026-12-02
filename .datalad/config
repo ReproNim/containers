@@ -1269,3 +1269,6 @@
 [datalad "containers.bids-prfanalyze-afni"]
 	image = images/bids/bids-prfanalyze-afni--2.0.0_3.1.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.bids-prfanalyze-aprf"]
+	image = images/bids/bids-prfanalyze-aprf--2.1.5_3.1.1.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
