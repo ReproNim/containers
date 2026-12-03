@@ -1281,3 +1281,6 @@
 [datalad "containers.neurodesk-histo2mri"]
 	image = images/neurodesk/neurodesk-histo2mri--0.1.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-cleanslide"]
+	image = images/neurodesk/neurodesk-cleanslide--0.2.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
