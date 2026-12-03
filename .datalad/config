@@ -1278,3 +1278,6 @@
 [datalad "containers.bids-prfreport"]
 	image = images/bids/bids-prfreport--2.0.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-histo2mri"]
+	image = images/neurodesk/neurodesk-histo2mri--0.1.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
