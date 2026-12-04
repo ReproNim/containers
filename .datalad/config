@@ -1117,7 +1117,7 @@
 	image = images/neurodesk/neurodesk-fiji--20261112-1517.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-cellprofiler"]
-	image = images/neurodesk/neurodesk-cellprofiler--4.2.8.1.simg
+	image = images/neurodesk/neurodesk-cellprofiler--4.2.9.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-tpcclib"]
 	image = images/neurodesk/neurodesk-tpcclib--0.8.2.simg
