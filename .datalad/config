@@ -1284,3 +1284,6 @@
 [datalad "containers.neurodesk-cleanslide"]
 	image = images/neurodesk/neurodesk-cleanslide--0.2.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.bids-gradcorrect"]
+	image = images/bids/bids-gradcorrect--0.1.0.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
