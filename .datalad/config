@@ -925,7 +925,7 @@
 	image = images/neurodesk/neurodesk-enigma-pd-wml--1.2.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-metabody"]
-	image = images/neurodesk/neurodesk-metabody--1.0.5.simg
+	image = images/neurodesk/neurodesk-metabody--1.0.6.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-spinalcordtoolbox-gpu"]
 	image = images/neurodesk/neurodesk-spinalcordtoolbox--7.3.4_gpu.simg
