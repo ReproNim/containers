@@ -1293,3 +1293,6 @@
 [datalad "containers.neurodesk-opensim"]
 	image = images/neurodesk/neurodesk-opensim--4.6.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-deepcor"]
+	image = images/neurodesk/neurodesk-deepcor--0.1.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
