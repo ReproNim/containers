@@ -634,7 +634,7 @@
 	image = images/neurodesk/neurodesk-radtract--0.2.4.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-qsmbly"]
-	image = images/neurodesk/neurodesk-qsmbly--0.30.0.simg
+	image = images/neurodesk/neurodesk-qsmbly--0.32.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-datalad"]
 	image = images/neurodesk/neurodesk-datalad--1.8.0.simg
