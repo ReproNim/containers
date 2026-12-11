@@ -66,7 +66,7 @@ import re
 import shutil
 import subprocess
 import sys
-from time import sleep
+from time import sleep, time
 from typing import Any, Optional, cast
 from urllib.parse import urljoin
 import requests
@@ -560,8 +560,11 @@ class Builder:
                                               version_regex: Optional[str]=None,
                                               familysuf: Optional[str]=None,
                                               name: Optional[str]=None,
+                                              max_age_days: Optional[int]=None,
                                               ) \
             -> None:
+        # max_age_days: remove the images of the versions other than the
+        # last one, which we have added more than that many days ago
         # name: to be used in the name of our image/container instead of the
         # name of the image in githubid, e.g. to not repeat the family in it
         dockerhubid = githubid.lower()
@@ -606,6 +609,50 @@ class Builder:
                     docker_image, "ReproNim/containers", family, name or dockerhubid,
                     familysuf=familysuf, register=False,
                 )
+            if max_age_days is not None:
+                self.prune_old_images(
+                    get_imagename(
+                        name or dockerhubid, family, last_version_pure, familysuf
+                    ),
+                    family,
+                    max_age_days,
+                )
+
+    def prune_old_images(self, imagename: str, family: str, max_age_days: int) -> None:
+        """Remove from the repository the images of the versions other
+        than the one of `imagename` (which is of the last version, and is
+        the one registered as a container), which were added to the
+        repository more than `max_age_days` days ago.
+
+        We go by the date we added an image, not the one it was published
+        at, since that one is known for any image, also for the ones no
+        longer available from the registry.
+
+        The content remains available from git-annex for the prior states
+        of the repository, until it is dropped as unused.
+        """
+        familyname = imagename.split("--", 1)[0]
+        dates: dict[Path, float] = {}
+        for path in sorted((self.images_dir / family).glob(f"{familyname}--*")):
+            r = self.runcmd(
+                "git", "log", "-1", "--diff-filter=A", "--format=%ct", "--", str(path),
+                capture_output=True, text=True,
+            )
+            if r.stdout.strip():  # otherwise is not in git (yet), leave it alone
+                dates[path] = float(r.stdout)
+        old = select_old_images(dates, imagename, time() - max_age_days * 24 * 3600)
+        if not old:
+            return
+        for path in old:
+            log.info(" remove %s: added over %d days ago", path.name, max_age_days)
+            path.unlink()
+        self.runcmd(
+            "datalad",
+            "save",
+            "-m",
+            f"Remove {len(old)} image(s) of {familyname} added over {max_age_days} days ago",
+            *map(str, old),
+        )
 
     def generate_singularity_for_docker_namespace(self, namespace: str, family: Optional[str]=None,
                                                   only_good_versions: bool=False) -> None:
@@ -778,6 +825,25 @@ def select_last_version_tag(
         return (v, tag)
 
 
+def select_old_images(
+    dates: dict[Path, float], imagename: str, cutoff: float
+) -> list[Path]:
+    """Among the image files (mapped to the time each was added), select
+    the ones added before `cutoff`, besides the ones of `imagename` (also
+    for other architectures, e.g. IMAGENAME-arm64.sif) which are to be
+    kept regardless of their age."""
+    return sorted(
+        path
+        for path, date in dates.items()
+        if date < cutoff
+        and path.stem != imagename
+        and not (
+            path.stem.startswith(f"{imagename}-")
+            and path.stem[len(imagename) + 1 :] in ARCH_ALIASES
+        )
+    )
+
+
 def select_other_arch_tags(
     tag_records: list[dict[str, Any]],
     version_tag: str,
@@ -840,6 +906,9 @@ BIDS_VERSION_REGEXES = {
 # Only the releases of AIND ephys pipeline: there are also X.Y.Z-dev,
 # si-X.Y.Z (version of spikeinterface) etc.
 AIND_VERSION_REGEX = r"^[0-9]+\.[0-9]+\.[0-9]+$"
+# They release every week or two, with over 20GB of images in each release,
+# so we keep only the ones we added within the last year (and the last one)
+AIND_MAX_AGE_DAYS = 365
 
 
 @click.command()
@@ -983,17 +1052,30 @@ def main(push: bool, image_groups: tuple[str, ...], no_singularity_check: bool, 
             "spikeinterface", only_good_versions=True)
 
     # AIND (Allen Institute for Neural Dynamics) ephys pipeline.  All its
-    # images are released together, tagged with the version of the pipeline
+    # images are released together, tagged with the version of the pipeline.
+    # Images of the versions older than AIND_MAX_AGE_DAYS get removed
     if should_build('aind'):
-        r = retry_get(
-            "https://raw.githubusercontent.com/AllenNeuralDynamics/aind-ephys-pipeline/main/environment/images.json"
-        )
-        for image in find_aind_images(r.text):
-            builder.generate_singularity_for_docker_image(
-                image, "aind", only_good_versions=True,
-                version_regex=AIND_VERSION_REGEX,
-                # they all are aind-ephys-..., so no need for aind-aind-
-                name=image.rsplit("/", 1)[-1].removeprefix("aind-"))
+        # The list is a build configuration of another project, which could
+        # change or list an image which is not (yet) public: should not
+        # fail the entire run, so the rest still gets done and pushed
+        try:
+            r = retry_get(
+                "https://raw.githubusercontent.com/AllenNeuralDynamics/aind-ephys-pipeline/main/environment/images.json"
+            )
+            aind_images = find_aind_images(r.text)
+        except (requests.RequestException, ValueError, KeyError, AttributeError, TypeError) as e:
+            log.error("Failed to get the list of AIND images: %s", e)
+            aind_images = []
+        for image in aind_images:
+            try:
+                builder.generate_singularity_for_docker_image(
+                    image, "aind", only_good_versions=True,
+                    version_regex=AIND_VERSION_REGEX,
+                    max_age_days=AIND_MAX_AGE_DAYS,
+                    # they all are aind-ephys-..., so no need for aind-aind-
+                    name=image.lower().rsplit("/", 1)[-1].removeprefix("aind-"))
+            except requests.RequestException as e:
+                log.error("Failed to get tags of %s: %s", image, e)
 
     # Custom: neurodesk singularity images
     if should_build('neurodesk'):
