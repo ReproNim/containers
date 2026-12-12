@@ -1332,3 +1332,6 @@
 [datalad "containers.spikeinterface-pykilosort-base"]
 	image = images/spikeinterface/spikeinterface-pykilosort-base--2.0.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.spikeinterface-waveclus-compiled-base"]
+	image = images/spikeinterface/spikeinterface-waveclus-compiled-base--0.2.0.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
