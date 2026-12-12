@@ -1347,3 +1347,6 @@
 [datalad "containers.spikeinterface-combinato-base"]
 	image = images/spikeinterface/spikeinterface-combinato-base--0.2.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.spikeinterface-mountainsort5-base"]
+	image = images/spikeinterface/spikeinterface-mountainsort5-base--0.5.9.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
