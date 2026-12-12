@@ -984,16 +984,29 @@ def main(push: bool, image_groups: tuple[str, ...], no_singularity_check: bool, 
 
     # AIND (Allen Institute for Neural Dynamics) ephys pipeline.  All its
     # images are released together, tagged with the version of the pipeline
+    # (every week or two, over 20GB in total).  As for the others, we add
+    # only the last one available at the time of the run, not prior ones.
     if should_build('aind'):
-        r = retry_get(
-            "https://raw.githubusercontent.com/AllenNeuralDynamics/aind-ephys-pipeline/main/environment/images.json"
-        )
-        for image in find_aind_images(r.text):
-            builder.generate_singularity_for_docker_image(
-                image, "aind", only_good_versions=True,
-                version_regex=AIND_VERSION_REGEX,
-                # they all are aind-ephys-..., so no need for aind-aind-
-                name=image.rsplit("/", 1)[-1].removeprefix("aind-"))
+        # The list is a build configuration of another project, which could
+        # change or list an image which is not (yet) public: should not
+        # fail the entire run, so the rest still gets done and pushed
+        try:
+            r = retry_get(
+                "https://raw.githubusercontent.com/AllenNeuralDynamics/aind-ephys-pipeline/main/environment/images.json"
+            )
+            aind_images = find_aind_images(r.text)
+        except (requests.RequestException, ValueError, KeyError, AttributeError, TypeError) as e:
+            log.error("Failed to get the list of AIND images: %s", e)
+            aind_images = []
+        for image in aind_images:
+            try:
+                builder.generate_singularity_for_docker_image(
+                    image, "aind", only_good_versions=True,
+                    version_regex=AIND_VERSION_REGEX,
+                    # they all are aind-ephys-..., so no need for aind-aind-
+                    name=image.lower().rsplit("/", 1)[-1].removeprefix("aind-"))
+            except requests.RequestException as e:
+                log.error("Failed to get tags of %s: %s", image, e)
 
     # Custom: neurodesk singularity images
     if should_build('neurodesk'):
