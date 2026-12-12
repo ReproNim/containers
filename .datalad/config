@@ -1338,3 +1338,6 @@
 [datalad "containers.spikeinterface-hdsort-compiled-base"]
 	image = images/spikeinterface/spikeinterface-hdsort-compiled-base--0.2.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.spikeinterface-yass-base"]
+	image = images/spikeinterface/spikeinterface-yass-base--2.0.0.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
