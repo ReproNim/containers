@@ -1368,3 +1368,6 @@
 [datalad "containers.aind-ephys-spikesort-kilosort25"]
 	image = images/aind/aind-ephys-spikesort-kilosort25--1.5.3.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.aind-ephys-spikesort-dartsort"]
+	image = images/aind/aind-ephys-spikesort-dartsort--1.5.3.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
