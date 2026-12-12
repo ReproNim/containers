@@ -616,7 +616,7 @@
 	image = images/bids/bids-fmriprep-fake--0.1.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.bids-fmripost-aroma"]
-	image = images/bids/bids-fmripost-aroma--0.0.12.sif
+	image = images/bids/bids-fmripost-aroma--26.0.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.bids-fmripost-phase"]
 	image = images/bids/bids-fmripost-phase--main.sif
