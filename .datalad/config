@@ -1320,3 +1320,6 @@
 [datalad "containers.spikeinterface-kilosort2-compiled-base"]
 	image = images/spikeinterface/spikeinterface-kilosort2-compiled-base--2.0.2_cuda-11.2.2.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.spikeinterface-kilosort2-5-compiled-base"]
+	image = images/spikeinterface/spikeinterface-kilosort2-5-compiled-base--2.5.2_cuda-11.2.2.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
