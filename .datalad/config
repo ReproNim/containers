@@ -1314,3 +1314,6 @@
 [datalad "containers.spikeinterface-ironclust-compiled-base"]
 	image = images/spikeinterface/spikeinterface-ironclust-compiled-base--5.9.8_cuda-12.0.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.spikeinterface-kilosort-compiled-base"]
+	image = images/spikeinterface/spikeinterface-kilosort-compiled-base--1.0.0_cuda-11.2.2.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
