@@ -1359,3 +1359,6 @@
 [datalad "containers.spikeinterface-dartsort-base"]
 	image = images/spikeinterface/spikeinterface-dartsort-base--0.5.34_cuda-12.9.2.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.aind-ephys-pipeline-base"]
+	image = images/aind/aind-ephys-pipeline-base--1.5.3.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
