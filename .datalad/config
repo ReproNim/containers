@@ -415,7 +415,7 @@
 	image = images/neurodesk/neurodesk-mitkdiffusion--1.2.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.brainiak-rtcloudtest"]
-	image = images/brainiak/brainiak-rtcloudtest--1.5.sing
+	image = images/brainiak/brainiak-rtcloudtest--1.5.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-hmri"]
 	image = images/neurodesk/neurodesk-hmri--1.0.0.simg
