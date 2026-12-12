@@ -1308,3 +1308,6 @@
 [datalad "containers.spikeinterface-tridesclous-base"]
 	image = images/spikeinterface/spikeinterface-tridesclous-base--1.6.9.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.spikeinterface-klusta-base"]
+	image = images/spikeinterface/spikeinterface-klusta-base--0.2.7.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
