@@ -78,7 +78,7 @@
 	image = images/bids/bids-tracula--6.0.0.beta-0.sif
 [datalad "containers.bids-validator"]
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
-	image = images/bids/bids-validator--3.1.0.sif
+	image = images/bids/bids-validator--3.1.1.sif
 [datalad "containers.neuronets-kwyk"]
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 	image = images/neuronets/neuronets-kwyk--0.5.0-gpu.sif
@@ -217,13 +217,13 @@
 	image = images/neurodesk/neurodesk-root--6.24.06.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-romeo"]
-	image = images/neurodesk/neurodesk-romeo--4.9.2.simg
+	image = images/neurodesk/neurodesk-romeo--4.11.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-rabies"]
 	image = images/neurodesk/neurodesk-rabies--0.6.4.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-qsmxt"]
-	image = images/neurodesk/neurodesk-qsmxt--12.3.1.simg
+	image = images/neurodesk/neurodesk-qsmxt--13.2.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-physio"]
 	image = images/neurodesk/neurodesk-physio--r2021a.simg
@@ -286,7 +286,7 @@
 	image = images/neurodesk/neurodesk-lashis--2.0.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-julia"]
-	image = images/neurodesk/neurodesk-julia--1.13.4.simg
+	image = images/neurodesk/neurodesk-julia--1.13.5.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-itksnap"]
 	image = images/neurodesk/neurodesk-itksnap--4.6.0.simg
@@ -442,7 +442,7 @@
 	image = images/neurodesk/neurodesk-fastcsr--1.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-brkraw"]
-	image = images/neurodesk/neurodesk-brkraw--0.5.7.simg
+	image = images/neurodesk/neurodesk-brkraw--0.6.1.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.bids-giga-connectome"]
 	image = images/bids/bids-giga-connectome--0.7.0.sif
@@ -562,7 +562,7 @@
 	image = images/neurodesk/neurodesk-lesymap--0.0.0.9221.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-qupath"]
-	image = images/neurodesk/neurodesk-qupath--0.7.0.simg
+	image = images/neurodesk/neurodesk-qupath--0.7.1.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-ospreybids"]
 	image = images/neurodesk/neurodesk-ospreybids--4.2.1.simg
@@ -634,13 +634,13 @@
 	image = images/neurodesk/neurodesk-radtract--0.2.4.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-qsmbly"]
-	image = images/neurodesk/neurodesk-qsmbly--0.30.0.simg
+	image = images/neurodesk/neurodesk-qsmbly--0.32.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-datalad"]
 	image = images/neurodesk/neurodesk-datalad--1.8.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-blender"]
-	image = images/neurodesk/neurodesk-blender--5.3.0.simg
+	image = images/neurodesk/neurodesk-blender--5.3.1.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-musclemap"]
 	image = images/neurodesk/neurodesk-musclemap--1.4.0.simg
@@ -1289,4 +1289,10 @@
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-md-dmri"]
 	image = images/neurodesk/neurodesk-md-dmri--1.0.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-opensim"]
+	image = images/neurodesk/neurodesk-opensim--4.6.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-deepcor"]
+	image = images/neurodesk/neurodesk-deepcor--0.1.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
