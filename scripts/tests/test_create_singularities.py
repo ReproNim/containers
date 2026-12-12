@@ -252,3 +252,101 @@ def test_get_oci_tag_records(monkeypatch: pytest.MonkeyPatch, auth: bool) -> Non
 )
 def test_find_bids_website_images(text: str, expected: list[str]) -> None:
     assert cs.find_bids_website_images(text) == expected
+
+
+@pytest.mark.ai_generated
+def test_get_docker_repositories_paginated(monkeypatch: pytest.MonkeyPatch) -> None:
+    base = "https://registry.hub.docker.com/v2/repositories/ns"
+
+    def repo(name: str, type_: str = "image") -> dict[str, str]:
+        return {"name": name, "namespace": "ns", "repository_type": type_}
+
+    pages = {
+        f"{base}?page_size=100": {
+            "results": [repo("a"), repo("p", "plugin")],
+            "next": f"{base}?page=2&page_size=100",
+        },
+        f"{base}?page=2&page_size=100": {"results": [repo("b")], "next": None},
+    }
+    monkeypatch.setattr(cs.requests, "get", lambda url: response(url, 200, pages[url]))
+    assert list(cs.Builder.get_docker_repositories("ns")) == ["ns/a", "ns/b"]
+    assert list(cs.Builder.get_docker_repositories("ns", full=False)) == ["a", "b"]
+
+
+# Tags as found for the images of micro ephys families
+# https://github.com/ReproNim/containers/issues/182
+@pytest.mark.ai_generated
+@pytest.mark.parametrize(
+    "tags,kwargs,expected",
+    [
+        # ghcr.io/catalystneuro/neuroconv
+        (
+            ["latest", "dev", "v0.4.8", "2024-03-22", "2024-07-29", "v0.9.2", "v0.9.3", "v0.10.0"],
+            {"only_good_versions": True},
+            ("0.10.0", "v0.10.0"),
+        ),
+        # spikeinterface/kilosort4-base: prefer the one with (newer) cuda
+        (
+            ["latest", "4.1.7_cuda-13.3.0", "4.1.7_cuda-12.0.0", "4.0.38_cuda-12.0.0"],
+            {"only_good_versions": True},
+            ("4.1.7_cuda-13.3.0", "4.1.7_cuda-13.3.0"),
+        ),
+        # spikeinterface/kilosort3-compiled-base
+        (
+            ["latest", "3.0.2_cuda-11.2.2", "3.0.2", "0.2.0", "0.1.0"],
+            {"only_good_versions": True},
+            ("3.0.2_cuda-11.2.2", "3.0.2_cuda-11.2.2"),
+        ),
+        # spikeinterface/klusta-base
+        (["latest", "0.2.7"], {"only_good_versions": True}, ("0.2.7", "0.2.7")),
+        # ghcr.io/allenneuraldynamics/aind-ephys-spikesort-dartsort
+        (
+            ["1.5.0-dev", "1.5.0", "latest", "1.6.0-dev", "1.5.2", "0.5.31", "1.5.3-dev", "1.5.3"],
+            {"only_good_versions": True, "version_regex": cs.AIND_VERSION_REGEX},
+            ("1.5.3", "1.5.3"),
+        ),
+        # ghcr.io/allenneuraldynamics/aind-ephys-pipeline-base
+        (
+            ["latest", "si-0.104.9", "si-", "1.4.0-aind", "1.4.0", "1.10.0", "1.9.1", "1.11.0-dev"],
+            {"only_good_versions": True, "version_regex": cs.AIND_VERSION_REGEX},
+            ("1.10.0", "1.10.0"),
+        ),
+        # only unreleased ones
+        (
+            ["latest", "si-0.102.3", "1.6.0-dev"],
+            {"only_good_versions": True, "version_regex": cs.AIND_VERSION_REGEX},
+            None,
+        ),
+    ],
+)
+def test_select_last_version_tag_ephys(
+    tags: list[str], kwargs: dict[str, Any], expected: Optional[tuple[str, str]]
+) -> None:
+    records = [{"name": t} for t in tags]
+    assert cs.select_last_version_tag(records, "o/i", **kwargs) == expected
+
+
+@pytest.mark.ai_generated
+def test_find_aind_images() -> None:
+    text = json.dumps(
+        {
+            "base": {"dockerfile": "Dockerfile_base", "image_name": "aind-ephys-pipeline-base"},
+            "ks4": {"dockerfile": "Dockerfile_kilosort4", "image_name": "aind-ephys-spikesort-kilosort4"},
+        }
+    )
+    assert cs.find_aind_images(text) == [
+        "ghcr.io/allenneuraldynamics/aind-ephys-pipeline-base",
+        "ghcr.io/allenneuraldynamics/aind-ephys-spikesort-kilosort4",
+    ]
+
+
+@pytest.mark.ai_generated
+def test_prepare_docker_image_name(tmp_path: Path) -> None:
+    builder = cs.Builder(tmp_path, tmp_path / "images", tmp_path / "tmp", set())
+    image = builder.prepare_docker_image(
+        "ghcr.io/allenneuraldynamics/aind-ephys-pipeline-base", "1.5.3", "1.5.3",
+        "aind", name="ephys-pipeline-base",
+    )
+    assert image.imagename == "aind-ephys-pipeline-base--1.5.3"
+    assert image.imagefile == tmp_path / "images/aind/aind-ephys-pipeline-base--1.5.3.sif"
+    assert image.docker_uri == "docker://ghcr.io/allenneuraldynamics/aind-ephys-pipeline-base:1.5.3"

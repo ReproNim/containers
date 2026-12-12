@@ -50,7 +50,8 @@
 #    scripts/create_singularities -i repronim/reproin -i bids/validator
 #    scripts/create_singularities -i repronim
 #
-#    Available groups: bids-apps, neurodesk, repronim, brainiak, neuronets, poldrack
+#    Available groups: bids-apps, neurodesk, repronim, brainiak, neuronets, poldrack,
+#    nwb, spikeinterface, aind
 #    You can also specify individual image names
 
 from __future__ import annotations
@@ -189,6 +190,15 @@ def find_bids_website_images(text: str) -> list[str]:
     ]
 
 
+def find_aind_images(text: str) -> list[str]:
+    """Find images of AIND (Allen Institute for Neural Dynamics) ephys
+    pipeline listed in its environment/images.json, as they are on ghcr.io"""
+    return [
+        f"ghcr.io/allenneuraldynamics/{rec['image_name']}"
+        for rec in json.loads(text).values()
+    ]
+
+
 def get_tag_archs(tag_record: dict[str, Any]) -> Optional[set[str]]:
     """Architectures of the Linux images behind a tag, as reported by
     Docker Hub in a record for the tag.  None if not known."""
@@ -248,17 +258,23 @@ class Builder:
     def get_docker_repositories(namespace: str, full:bool = True) -> Generator[str, None, None]:
         """Return repositories for a specific namespace (user or organization)
         """
-        r = retry_get(f"https://registry.hub.docker.com/v2/repositories/{namespace}")
-        for res in r.json()["results"]:
-            if res["repository_type"] != "image":
-                # don't know what to do with those
-                continue
-            name = cast(str, res["name"])
-            assert namespace == res["namespace"]
-            if full:
-                yield f"{namespace}/{name}"
-            else:
-                yield name
+        url: Optional[str] = (
+            f"https://registry.hub.docker.com/v2/repositories/{namespace}?page_size=100"
+        )
+        # results are paginated (only 10 per page by default)
+        while url:
+            page = retry_get(url).json()
+            for res in page["results"]:
+                if res["repository_type"] != "image":
+                    # don't know what to do with those
+                    continue
+                name = cast(str, res["name"])
+                assert namespace == res["namespace"]
+                if full:
+                    yield f"{namespace}/{name}"
+                else:
+                    yield name
+            url = page.get("next")
 
     @staticmethod
     def get_neurodesk_images() -> Generator[NeuroDeskSingularityImage, None, None]:
@@ -465,6 +481,7 @@ class Builder:
 
     def prepare_docker_image(
         self, dh: str, version_tag: str, version_pure: str, family: str,
+        name: Optional[str] = None,
     ) -> DockerImage:
         """Prepare a DockerImage object for pulling.
 
@@ -473,11 +490,12 @@ class Builder:
             version_tag: Version tag as it appears on Docker Hub (e.g., "25.2.3")
             version_pure: Normalized version string (e.g., "25.2.3")
             family: Image family/category (e.g., "bids")
+            name: Name to use for our image instead of the one of `dh`
 
         Returns:
             DockerImage object ready for pulling
         """
-        imagename = get_imagename(dh, family, version_pure)
+        imagename = get_imagename(name or dh, family, version_pure)
         outdir = self.images_dir / family
         outdir.mkdir(parents=True, exist_ok=True)
         imagefile = outdir / f"{imagename}.sif"
@@ -541,8 +559,11 @@ class Builder:
                                               only_good_versions: bool=False,
                                               version_regex: Optional[str]=None,
                                               familysuf: Optional[str]=None,
+                                              name: Optional[str]=None,
                                               ) \
             -> None:
+        # name: to be used in the name of our image/container instead of the
+        # name of the image in githubid, e.g. to not repeat the family in it
         dockerhubid = githubid.lower()
         if not family:
             # owner, also for the ones with registry (e.g. ghcr.io/owner/name)
@@ -562,10 +583,11 @@ class Builder:
             last_version_pure, last_version_tag = last_version
             # print(dockerhubid, last_version)
             docker_image = self.prepare_docker_image(
-                dockerhubid, last_version_tag, last_version_pure, family
+                dockerhubid, last_version_tag, last_version_pure, family, name=name,
             )
             self.add_singularity_versioned_image(
-                docker_image, "ReproNim/containers", family, dockerhubid, familysuf=familysuf,
+                docker_image, "ReproNim/containers", family, name or dockerhubid,
+                familysuf=familysuf,
             )
             # Images explicitly tagged for other architectures of the very
             # same version: similarly to non-default flavors of NeuroDesk
@@ -578,10 +600,10 @@ class Builder:
             ).items():
                 log.info(" %s also has %s for %s", dockerhubid, tag, arch)
                 docker_image = self.prepare_docker_image(
-                    dockerhubid, tag, f"{last_version_pure}-{arch}", family
+                    dockerhubid, tag, f"{last_version_pure}-{arch}", family, name=name,
                 )
                 self.add_singularity_versioned_image(
-                    docker_image, "ReproNim/containers", family, dockerhubid,
+                    docker_image, "ReproNim/containers", family, name or dockerhubid,
                     familysuf=familysuf, register=False,
                 )
 
@@ -815,6 +837,10 @@ BIDS_VERSION_REGEXES = {
     "ghcr.io/con/nwb2bids": r"^v[0-9.]+$",  # there are also -minimal ones
 }
 
+# Only the releases of AIND ephys pipeline: there are also X.Y.Z-dev,
+# si-X.Y.Z (version of spikeinterface) etc.
+AIND_VERSION_REGEX = r"^[0-9]+\.[0-9]+\.[0-9]+$"
+
 
 @click.command()
 @click.option("--push", is_flag=True, show_default=True, default=False, help="Push upon completion.")
@@ -939,6 +965,48 @@ def main(push: bool, image_groups: tuple[str, ...], no_singularity_check: bool, 
     # Some purely "latest" give us troubles. Let them tag
     if should_build('brainiak'):
         builder.generate_singularity_for_docker_namespace("brainiak", only_good_versions=True)
+
+    #
+    # Micro (extracellular) electrophysiology
+    # https://github.com/ReproNim/containers/issues/182
+    #
+    # NWB: converters etc.  only_good_versions: there are also "latest",
+    # "dev" and dated (YYYY-MM-DD) ones, we want only the releases
+    if should_build('nwb', 'ghcr.io/catalystneuro/neuroconv'):
+        builder.generate_singularity_for_docker_image(
+            "ghcr.io/catalystneuro/neuroconv", "nwb", only_good_versions=True)
+
+    # Spike sorters as used by spikeinterface (run_sorter(...,
+    # singularity_image=)).  Many are tagged as VERSION_cuda-CUDAVERSION
+    if should_build('spikeinterface'):
+        builder.generate_singularity_for_docker_namespace(
+            "spikeinterface", only_good_versions=True)
+
+    # AIND (Allen Institute for Neural Dynamics) ephys pipeline.  All its
+    # images are released together, tagged with the version of the pipeline
+    # (every week or two, over 20GB in total).  As for the others, we add
+    # only the last one available at the time of the run, not prior ones.
+    if should_build('aind'):
+        # The list is a build configuration of another project, which could
+        # change or list an image which is not (yet) public: should not
+        # fail the entire run, so the rest still gets done and pushed
+        try:
+            r = retry_get(
+                "https://raw.githubusercontent.com/AllenNeuralDynamics/aind-ephys-pipeline/main/environment/images.json"
+            )
+            aind_images = find_aind_images(r.text)
+        except (requests.RequestException, ValueError, KeyError, AttributeError, TypeError) as e:
+            log.error("Failed to get the list of AIND images: %s", e)
+            aind_images = []
+        for image in aind_images:
+            try:
+                builder.generate_singularity_for_docker_image(
+                    image, "aind", only_good_versions=True,
+                    version_regex=AIND_VERSION_REGEX,
+                    # they all are aind-ephys-..., so no need for aind-aind-
+                    name=image.lower().rsplit("/", 1)[-1].removeprefix("aind-"))
+            except requests.RequestException as e:
+                log.error("Failed to get tags of %s: %s", image, e)
 
     # Custom: neurodesk singularity images
     if should_build('neurodesk'):
