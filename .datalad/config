@@ -1299,3 +1299,6 @@
 [datalad "containers.nwb-neuroconv"]
 	image = images/nwb/nwb-neuroconv--0.9.3.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.spikeinterface-spyking-circus-base"]
+	image = images/spikeinterface/spikeinterface-spyking-circus-base--1.1.0.sif
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
