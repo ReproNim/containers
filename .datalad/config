@@ -622,7 +622,7 @@
 	image = images/bids/bids-fmripost-phase--26.0.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.bids-fmripost-rapidtide"]
-	image = images/bids/bids-fmripost-rapidtide--main.sif
+	image = images/bids/bids-fmripost-rapidtide--26.0.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-dicompare"]
 	image = images/neurodesk/neurodesk-dicompare--0.15.8.simg
