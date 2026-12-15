@@ -1377,3 +1377,6 @@
 [datalad "containers.neurodesk-deepprep"]
 	image = images/neurodesk/neurodesk-deepprep--25.1.1.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-dwipreproc"]
+	image = images/neurodesk/neurodesk-dwipreproc--0.1.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
