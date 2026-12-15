@@ -17,7 +17,8 @@ The aims for this project is
 - to be able to include this repository as a
   subdataset within larger study (super)datasets to facilitate rapid and
   reproducible computation, while
-  adhering to [YODA principles] and retaining clear and unambiguous
+  adhering to [STAMPED principles] (which grew out of [YODA principles])
+  and retaining clear and unambiguous
   association between data, code, and computing environments using
   git/git-annex/DataLad;
 - to assist with containers execution in "sanitized" environments:  no `$HOME` or
@@ -26,7 +27,25 @@ The aims for this project is
 - make Singularity images transparently usable on non-Linux (OSX) systems via
   [Docker].
 
-![ReproNim/containers as a YODA building block](https://raw.githubusercontent.com/ReproNim/containers-artwork/master/repronim-containers-yoda_30dpi.png)
+[![ReproNim/containers as a building block of a STAMPED research object](https://raw.githubusercontent.com/ReproNim/containers-artwork/master/repronim-containers-stamped_30dpi.png)](https://raw.githubusercontent.com/ReproNim/containers-artwork/master/repronim-containers-stamped_75dpi.png)
+
+Installed as a subdataset (e.g., under `code/containers`), this collection
+helps a study dataset to attain the [STAMPED][STAMPED principles] properties
+of a research object:
+
+- **S**elf-contained: computational environments are referenced within the
+  dataset, next to the data and code;
+- **T**racked: exact versions of the images are recorded by git/git-annex,
+  and their use by [datalad containers-run];
+- **A**ctionable: images can be obtained with [datalad get], and
+  computations redone with [datalad rerun];
+- **M**odular: it is an independent component which could be reused across
+  datasets, each at its own version;
+- **P**ortable: the same images run on Linux (Singularity/Apptainer) and
+  OSX (via [Docker]);
+- **E**phemeral: containers are executed in "sanitized" throwaway
+  environments;
+- **D**istributable: images remain retrievable from public locations (via git-annex).
 
 All images are "registered" within the dataset for execution using
 [datalad containers-run], so it is trivial to list available
@@ -142,9 +161,11 @@ establish "reproducible interactive sessions" with the help of that script.
 Singularity image files have [`.sif` extension](https://github.com/apptainer/sif)
 (older ones created using Singularity < 3, will have `.sing`).
 
-# A typical YODA workflow
+<a name="a-typical-yoda-workflow"></a>
+# A typical STAMPED workflow
 
-Lets summarize YODA principles as a possible workflow:
+Let's summarize [STAMPED principles] (and [YODA principles] before them)
+as a possible workflow:
 
 - create a new dataset which would contain results and everything needed
     to obtain them
@@ -157,8 +178,8 @@ Let's assume that our goal is to do Quality Control of an MRI dataset
 dataset with the output of the QC results (as analyzed by mriqc
 BIDS-App). mriqc is provided by the ReproNim/containers dataset of
 containers. Below, we execute a simple analysis workflow which
-adheres to YODA principles and we **end up with a dataset that contains
-all components necessary a history of how it was achieved.**
+adheres to STAMPED principles and we **end up with a dataset that contains
+all necessary components and a history of how it was achieved.**
 
 This would help to guarantee reproducibility in the future because all the
 materials would be *reachable* within that dataset.
@@ -212,8 +233,7 @@ datalad containers-run \
 ## Walkthrough
 
 For users who are new to these components, we will walk through how
-these components are used together in a typical YODA workflow.
-the steps
+these components are used together in a typical STAMPED workflow.
 
 ```bash
 mkdir ~/my-experiments
@@ -223,7 +243,7 @@ cd ds000003-qc
 ```
 
 DataLad has created a new directory for our results, `ds000003-qc`.
-According to YODA principles, this dataset should also contain our input
+To be self-contained (the "S" of STAMPED), this dataset should also contain our input
 data, code, and anything else we need to run the analysis.
 
 Install the input dataset:
@@ -419,7 +439,7 @@ corresponding copyrights/licenses.  Some are not completely FOSS and might
 require additional license(s) to be obtained and provided (e.g. FreeSurfer
 license for `fmriprep`).
 
-### `artwork/repronim-containers-yoda_*`
+### `artwork/repronim-containers-yoda*` and `artwork/repronim-containers-stamped*`
 
 Based on the artwork Copyright 2018-2019 Michael Hanke, from
 [myyoda/poster](https://github.com/myyoda/poster), distributed under [CC BY](https://creativecommons.org/licenses/by/4.0/).
@@ -454,6 +474,7 @@ renders in this README without fetching the submodule.
 [Docker]: http://docker.com
 [reproman]: http://reproman.repronim.org
 
+[STAMPED principles]: https://stamped-principles.org
 [YODA principles]: https://github.com/myyoda/poster/blob/master/ohbm2018.pdf
 
 [Singularity]: https://www.sylabs.io/singularity/
