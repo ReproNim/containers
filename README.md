@@ -247,9 +247,12 @@ ds000003-qc/  # The root dataset contains everything
     \- containers/  # repronim/containers, this is where our non-custom code lives
 ```
 
-Note: we follow the current BIDS recommendation for a
-[study dataset](https://bids-specification.readthedocs.io/en/stable/common-principles.html#study-dataset)
-and place the raw BIDS dataset under `rawbids/` at the top level. Placing it
+Note: `ds000003-qc` is a derivative (mriqc) dataset which includes its raw
+BIDS source, and we follow the BIDS convention (see
+[Storage of derived datasets](https://bids-specification.readthedocs.io/en/stable/common-principles.html#storage-of-derived-datasets),
+and the same convention for a
+[study dataset](https://bids-specification.readthedocs.io/en/stable/common-principles.html#study-dataset))
+of reserving a top-level `rawbids/` for the raw BIDS dataset. Placing it
 under `sourcedata/` (e.g., as `sourcedata/raw/`, as earlier versions of this
 walkthrough did) is also legitimate, but a top-level `rawbids/` makes it
 immediately obvious where the raw BIDS dataset is, and leaves `sourcedata/`
