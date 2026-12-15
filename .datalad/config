@@ -1374,3 +1374,6 @@
 [datalad "containers.aind-ephys-pipeline-nwb"]
 	image = images/aind/aind-ephys-pipeline-nwb--1.5.3.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-deepprep"]
+	image = images/neurodesk/neurodesk-deepprep--25.1.1.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
