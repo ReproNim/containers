@@ -589,7 +589,7 @@
 	image = images/neurodesk/neurodesk-spmpython--26.10.1.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.bids-petprep"]
-	image = images/bids/bids-petprep--0.0.10.sif
+	image = images/bids/bids-petprep--0.1.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-apptainer"]
 	image = images/neurodesk/neurodesk-apptainer--1.5.3.simg
