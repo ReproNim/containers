@@ -1,5 +1,68 @@
 # Changelog
 
+## 1.20261216.0 (2026-12-16)
+
+696 commits since 1.20260903.0.
+
+### New and updated containers
+
+- MRIQC 26.1.1 (`bids-mriqc`): upstream had no stable release between 24.0.2
+  of 2024 and 26.0.0 of November 2026 (#175)
+- New versions of BIDS-Apps and ReproNim containers: fmriprep (25.2.6–26.0.0),
+  qsiprep (26.1.0–26.2.0), qsirecon (26.0.1), xcp-d (26.3.0), aslprep
+  (26.1.0), nibabies (26.0.x), hippunfold (2.x), petprep (0.1.0),
+  fmripost-aroma/phase/rapidtide (26.0.0), freesurfer (8.2.0-unstable), rshrf
+  (1.8.0),
+  bids-validator (3.0.2–3.1.1), heudiconv (1.5.1, 1.7.0), reprostim
+  (0.7.37–0.7.39), and others
+- 14 more `bids-*` containers, now that converters and tools listed on the
+  BIDS website are taken in addition to BIDS-Apps, also from ghcr.io:
+  dcm2bids, phys2bids, nwb2bids, bidsphysio, bidsify, halfpipe, skullduggery,
+  gradcorrect, prfanalyze-*, prfsynth, prfreport
+- New families for extracellular electrophysiology (#182): `nwb-neuroconv`,
+  20 `spikeinterface-*` images (spike sorters and jupyterlab), and 5
+  `aind-ephys-*` images of the AIND ephys pipeline
+- 111 newly registered NeuroDesk containers and many new versions of the
+  existing ones (~580 new image files)
+- NeuroDesk rebuilt about 50 images under the same version: those files have
+  new content.  9 image files which NeuroDesk no longer lists were removed
+- `brainiak-rtcloudtest` 1.5 was rebuilt as `.sif`
+
+### Known issues
+
+- Registered containers whose image NeuroDesk no longer lists have no image
+  file: `neurodesk-exploreasl` (was usable in 1.20260903.0), and the newly
+  registered `neurodesk-spinalcordtoolbox-gpu`, `-b0map`, `-arfiproc`,
+  `-afib1`, `-acsrss`, `-openreconacsrss`, `-openreconslicegrappa`; as before,
+  also `neurodesk-vesselapp` and `neurodesk-delphi`
+
+### Architectures
+
+- Only amd64 images are registered as containers.  For a short period in
+  November 2026 `bids-mriqc` pointed to arm64 images (26.0.0rc1–26.1.1);
+  clones updated during that time should update again
+- Images explicitly tagged for other architectures (e.g.
+  `bids-mriqc--26.1.1-arm64.sif`) and non-default "flavors" of NeuroDesk
+  images are kept but not registered; `gpu` flavors are registered under their
+  own names (e.g. `neurodesk-spinalcordtoolbox-gpu`).  How to expose the rest
+  is discussed in #175
+
+### Infrastructure / scripts
+
+- `create_singularities` can take images from OCI registries other than
+  Docker Hub (e.g. ghcr.io)
+- `create_singularities` now considers all tags of an image on Docker Hub, not
+  only the 10 most recently updated: updates in the fmriprep 20.2 LTS series
+  would have been missed.  The next run rebuilds fmriprep 20.2.8 as `.sif`
+  and points `bids-fmriprep-20-2` to it
+- NeuroDesk downloads are retried on failure; a failure to list AIND images no
+  longer fails the entire run; log output is timestamped
+- Added `CONTRIBUTING.md` on how to get a BIDS App added, tests for
+  `create_singularities` helpers, and a Zenodo DOI
+- README demo uses top-level `rawbids/` instead of `sourcedata/raw`
+
+---
+
 ## 1.20260903.0 (2026-09-03)
 
 751 commits since 0.20250527.0.
