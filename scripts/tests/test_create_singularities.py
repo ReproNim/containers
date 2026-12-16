@@ -255,6 +255,29 @@ def test_find_bids_website_images(text: str, expected: list[str]) -> None:
 
 
 @pytest.mark.ai_generated
+def test_get_docker_tag_records_paginated(monkeypatch: pytest.MonkeyPatch) -> None:
+    # tags of an LTS series are not among the most recently updated ones,
+    # so they are not on the first page
+    base = "https://registry.hub.docker.com/v2/repositories/nipreps/fmriprep/tags"
+    pages = {
+        f"{base}?page_size=100": {
+            "next": f"{base}?page=2&page_size=100",
+            "results": [tag("26.0.0", "amd64"), tag("25.2.8", "amd64")],
+        },
+        f"{base}?page=2&page_size=100": {
+            "next": None,
+            "results": [tag("20.2.8", "amd64"), tag("20.2.7", "amd64")],
+        },
+    }
+    monkeypatch.setattr(cs.requests, "get", lambda url: response(url, 200, pages[url]))
+    records = cs.Builder.get_docker_tag_records("nipreps/fmriprep")
+    assert [r["name"] for r in records] == ["26.0.0", "25.2.8", "20.2.8", "20.2.7"]
+    assert cs.select_last_version_tag(
+        records, "nipreps/fmriprep", version_regex=r"^v?20\.2\.[0-9]+$"
+    ) == ("20.2.8", "20.2.8")
+
+
+@pytest.mark.ai_generated
 def test_get_docker_repositories_paginated(monkeypatch: pytest.MonkeyPatch) -> None:
     base = "https://registry.hub.docker.com/v2/repositories/ns"
 
