@@ -122,7 +122,7 @@ To enable resource monitoring, set the `REPRONIM_USE_DUCT` environment variable:
 
 ```bash
 export REPRONIM_USE_DUCT=1
-datalad containers-run -n bids-mriqc --input sourcedata/raw --output . \
+datalad containers-run -n bids-mriqc --input rawbids --output . \
     '{inputs}' '{outputs}' participant group -w workdir
 ```
 
@@ -194,14 +194,14 @@ datalad run -m "Downgrade/Freeze mriqc container version" \
 # hardcode for mriqc to workaround an issue. So let's remove it
 datalad run -m "Remove ad-hoc option for mriqc for older frozen version" sed -i -e 's, --no-datalad-get,,g' .datalad/config
 # Install input data:
-datalad install -d . -s https://github.com/ReproNim/ds000003-demo sourcedata/raw
+datalad install -d . -s https://github.com/ReproNim/ds000003-demo rawbids
 # Setup git to ignore workdir to be used by pipelines
 echo "workdir/" > .gitignore && datalad save -m "Ignore workdir" .gitignore
 # Execute desired preprocessing while creating a provenance record
 # in git history
 datalad containers-run \
         -n bids-mriqc \
-        --input sourcedata/raw \
+        --input rawbids \
         --output . \
         '{inputs}' '{outputs}' participant group -w workdir
 )
@@ -229,7 +229,7 @@ data, code, and anything else we need to run the analysis.
 Install the input dataset:
 
 ```bash
-datalad install -d . -s https://github.com/ReproNim/ds000003-demo sourcedata/raw
+datalad install -d . -s https://github.com/ReproNim/ds000003-demo rawbids
 ```
 
 Next we install the `ReproNim/containers` collection.
@@ -242,11 +242,22 @@ Now let's take a look at what we have.
 
 ```
 ds000003-qc/  # The root dataset contains everything
- |- sourcedata/
- |  \- raw/  # we call it source, but it is actually ds000003-demo "raw" BIDS dataset
+ |- rawbids/  # ds000003-demo "raw" BIDS dataset, our input data
  \- code/
     \- containers/  # repronim/containers, this is where our non-custom code lives
 ```
+
+Note: `ds000003-qc` is a derivative (mriqc) dataset which includes its raw
+BIDS source, and we follow the BIDS convention (see
+[Storage of derived datasets](https://bids-specification.readthedocs.io/en/stable/common-principles.html#storage-of-derived-datasets),
+and the same convention for a
+[study dataset](https://bids-specification.readthedocs.io/en/stable/common-principles.html#study-dataset))
+of reserving a top-level `rawbids/` for the raw BIDS dataset. Placing it
+under `sourcedata/` (e.g., as `sourcedata/raw/`, as earlier versions of this
+walkthrough did) is also legitimate, but a top-level `rawbids/` makes it
+immediately obvious where the raw BIDS dataset is, and leaves `sourcedata/`
+for the non-BIDS sources (e.g., DICOMs) or for derivative datasets used as
+inputs.
 
 ### Freezing Container Image Versions
 
@@ -311,7 +322,7 @@ Now we use `datalad containers-run` to perform the analysis.
 ```bash
 datalad containers-run \
         -n bids-mriqc \
-        --input sourcedata/raw \
+        --input rawbids \
         --output . \
         '{inputs}' '{outputs}' participant group -w workdir
 ```
@@ -338,7 +349,7 @@ Date:   Wed Jun 5 15:41:59 2024 -0400
       "code/containers/images/bids/bids-mriqc--0.16.0.sing"
      ],
      "inputs": [
-      "sourcedata/raw"
+      "rawbids"
      ],
      "outputs": [
       "."
@@ -350,7 +361,7 @@ Date:   Wed Jun 5 15:41:59 2024 -0400
 
 This record could later be reused (by anyone) using [datalad rerun] to rerun
 this computation using exactly the same version(s) of input data and the
-singularity container. You can even now [datalad uninstall] sourcedata/raw and even containers
+singularity container. You can even now [datalad uninstall] rawbids and even containers
 sub-datasets to save space - they will be retrievable at those exact versions later
 on if you need to extend or redo your analysis.
 
