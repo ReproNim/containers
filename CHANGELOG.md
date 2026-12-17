@@ -7,7 +7,7 @@ Over 720 commits since 1.20260903.0.
 ### New and updated containers
 
 - MRIQC 26.1.1 (`bids-mriqc`): upstream had no stable release between 24.0.2
-  of 2024 and 26.0.0 of November 2026 (#175)
+  of 2024 and 26.0.0 of November 2026 ([#175](https://github.com/ReproNim/containers/issues/175))
 - New versions of BIDS-Apps and ReproNim containers: fmriprep (25.2.6–26.0.0),
   qsiprep (26.1.0–26.2.0), qsirecon (26.0.1), xcp-d (26.3.0), aslprep
   (26.1.0), nibabies (26.0.x), hippunfold (2.x), petprep (0.1.0),
@@ -19,7 +19,7 @@ Over 720 commits since 1.20260903.0.
   BIDS website are taken in addition to BIDS-Apps, also from ghcr.io:
   dcm2bids, phys2bids, nwb2bids, bidsphysio, bidsify, halfpipe, skullduggery,
   gradcorrect, prfanalyze-*, prfsynth, prfreport
-- New families for extracellular electrophysiology (#182): `nwb-neuroconv`,
+- New families for extracellular electrophysiology ([#182](https://github.com/ReproNim/containers/issues/182)): `nwb-neuroconv`,
   20 `spikeinterface-*` images (spike sorters and jupyterlab), and 5
   `aind-ephys-*` images of the AIND ephys pipeline
 - 104 newly registered NeuroDesk containers and many new versions of the
@@ -37,7 +37,7 @@ Over 720 commits since 1.20260903.0.
   (0.0.0.9222), `-lstai` (1.2.0), `-mfcsc` (1.1), `-synthseg` (8.2.1),
   `-vesselboost` (2.0.64), `-webknossos` (5.2.0)
 - Containers for which NeuroDesk no longer lists any image, and which thus
-  had no image file, were removed (#172): `neurodesk-delphi`, `-exploreasl`,
+  had no image file, were removed ([#172](https://github.com/ReproNim/containers/issues/172)): `neurodesk-delphi`, `-exploreasl`,
   `-vesselapp`
 
 ### Architectures
@@ -49,7 +49,7 @@ Over 720 commits since 1.20260903.0.
   `bids-mriqc--26.1.1-arm64.sif`) and non-default "flavors" of NeuroDesk
   images are kept but not registered; `gpu` flavors get registered under their
   own names (`neurodesk-NAME-gpu`), but NeuroDesk lists none at the moment.
-  How to expose the rest is discussed in #175
+  How to expose the rest is discussed in [#175](https://github.com/ReproNim/containers/issues/175)
 
 ### Infrastructure / scripts
 
@@ -96,7 +96,7 @@ The MAJOR version was bumped to 1 to signal this change.
 - `create_singularities` now uses PEP 723 inline script metadata so it can
   run directly via `uv run` without a separate install step; added `uv` and
   `git-annex` to declared dependencies
-- Added retry logic for `singularity pull` failures (#158)
+- Added retry logic for `singularity pull` failures ([#158](https://github.com/ReproNim/containers/pull/158))
 - Scripts refactored to use `singularity pull` instead of `singularity build`
 - NeuroDesk URL base switched from CloudFront to `workers.dev`; arm64
   NeuroDesk images tracked in the registry without DataLad registration
@@ -106,7 +106,7 @@ The MAJOR version was bumped to 1 to signal this change.
 - git-annex branch commits now labelled via `annex.commitmessage`
 - Fixed typing CI: bumped runner Python 3.8 → 3.13, pinned mypy target to 3.10
 - bids-validator: workaround for deno runtime location change
-- qsiprep: ignore keras config to avoid crashes (#157)
+- qsiprep: ignore keras config to avoid crashes ([#157](https://github.com/ReproNim/containers/pull/157))
 
 ---
 
