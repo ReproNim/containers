@@ -335,6 +335,61 @@ class Builder:
             + "{cmd}",
         )
 
+    def push(self) -> None:
+        """Share with the world: merge remote changes and push ours, with
+        data and tags"""
+        # Besides possible changes it also fetches the tags of the releases,
+        # which are made on GitHub (see .github/workflows/release.yml)
+        self.runcmd("git", "pull")
+        self.runcmd("datalad", "push", "--data=auto")
+        # datalad does not push tags, so releases would not get to the
+        # siblings other than the one they were made on (e.g. to
+        # datasets.datalad.org).  Only annotated ones, of what is pushed.
+        # All the rest is published by now, so do not fail if this does
+        branch, remotes = self.get_push_remotes()
+        for remote in remotes:
+            r = self.runcmd(
+                "git", "push", "--follow-tags", remote, f"refs/heads/{branch}",
+                check=False,
+            )
+            if r.returncode:
+                log.warning("Failed to push tags to %s", remote)
+
+    def get_push_remotes(self) -> tuple[str, list[str]]:
+        """Return the current branch and the git remotes it gets pushed to
+        by `datalad push`: the one `git push` would use, preceded by the
+        ones it depends on to be pushed first (datalad-publish-depends),
+        recursively.  Without those which are not git remotes (have no URL,
+        e.g. special remotes of git-annex)."""
+        def config(*args: str) -> list[str]:
+            r = self.runcmd(
+                "git", "config", *args, capture_output=True, text=True, check=False
+            )
+            if r.returncode not in (0, 1):  # 1 if there is none
+                r.check_returncode()
+            return cast("list[str]", r.stdout.splitlines())
+
+        branch = self.runcmd(
+            "git", "symbolic-ref", "--short", "HEAD", capture_output=True, text=True
+        ).stdout.strip()
+        remotes: list[str] = []
+        seen: set[str] = set()
+
+        def add(remote: str) -> None:
+            if remote in seen:
+                return
+            seen.add(remote)
+            for dep in config("--get-all", f"remote.{remote}.datalad-publish-depends"):
+                add(dep)
+            if config("--get", f"remote.{remote}.url"):
+                remotes.append(remote)
+
+        for key in f"branch.{branch}.pushRemote", "remote.pushDefault", f"branch.{branch}.remote":
+            if (remote := config("--get", key)):
+                add(remote[0])
+                break
+        return branch, remotes
+
     @staticmethod
     def get_docker_tag_records(dh: str) -> list[dict[str, Any]]:
         """Return records for the (most recent) tags of `dh` on Docker Hub,
@@ -1133,8 +1188,7 @@ def main(push: bool, image_groups: tuple[str, ...], no_singularity_check: bool, 
         builder.add_neurodesk_singularity_images()
 
     if push:
-        builder.runcmd("git", "pull")  # to possibly merge remote changes
-        builder.runcmd("datalad", "push", "--data=auto")  # so we share with the world
+        builder.push()
 
 
 def get_oci_tag_records(ref: str) -> list[dict[str, Any]]:
