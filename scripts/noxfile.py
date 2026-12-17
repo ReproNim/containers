@@ -13,4 +13,8 @@ def typing(session):
 @nox.session
 def test(session):
     session.install("click", "requests", "datalad", "pytest")
-    session.run("pytest", "-v", "tests/test_create_singularities.py", *session.posargs)
+    session.run(
+        "pytest", "-v",
+        "tests/test_create_singularities.py", "tests/test_changelog_release.py",
+        *session.posargs,
+    )
