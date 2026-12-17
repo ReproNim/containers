@@ -66,6 +66,43 @@ def test_get_release_errors(changelog: str, error: str) -> None:
 
 
 @pytest.mark.ai_generated
+def test_unwrap() -> None:
+    assert cr.unwrap(
+        "Over 720 commits\nsince 1.0.\n"
+        "\n"
+        "### New\n"
+        "- one\n"
+        "  continued,\n"
+        "  twice\n"
+        "- two\n"
+        "  - nested\n"
+        "    continued\n"
+        "1. numbered\n"
+        "   continued\n"
+        "\n"
+        "```bash\n"
+        "kept\n"
+        "  as is\n"
+        "```\n"
+        "after\ncode\n"
+    ) == (
+        "Over 720 commits since 1.0.\n"
+        "\n"
+        "### New\n"
+        "- one continued, twice\n"
+        "- two\n"
+        "  - nested continued\n"
+        "1. numbered continued\n"
+        "\n"
+        "```bash\n"
+        "kept\n"
+        "  as is\n"
+        "```\n"
+        "after code\n"
+    )
+
+
+@pytest.mark.ai_generated
 def test_get_citation_version() -> None:
     assert cr.get_citation_version("title: x\nversion: 1.20261217.0\n") == "1.20261217.0"
     assert cr.get_citation_version('cff-version: 1.2.0\nversion: "1.0"\n') == "1.0"
