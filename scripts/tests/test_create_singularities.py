@@ -492,3 +492,40 @@ def test_plan_neurodesk_registrations() -> None:
         {"neurodesk-brats": available["neurodesk-brats"]},
         {"neurodesk-brats": registered["neurodesk-brats"]},
     ) == ({}, [])
+
+
+@pytest.mark.ai_generated
+def test_get_push_remotes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import subprocess
+
+    # no influence from the configuration of the user
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", "/dev/null")
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=tmp_path, check=True)
+
+    git("init", "-q", "-b", "master")
+    builder = cs.Builder(
+        repo_dir=tmp_path, images_dir=tmp_path / "images", tmp_dir=tmp_path, githubids=set()
+    )
+    assert builder.get_push_remotes() == ("master", [])
+    git("config", "branch.master.remote", "github")
+    # not a git remote (yet): has no URL
+    assert builder.get_push_remotes() == ("master", [])
+    for remote in "github", "datalad-public", "backup":
+        git("remote", "add", remote, f"https://example.com/{remote}")
+    assert builder.get_push_remotes() == ("master", ["github"])
+    # dependencies are pushed first, each remote once, also if they are
+    # circular; special remotes of git-annex (no URL) are not for git push
+    git("config", "--add", "remote.github.datalad-publish-depends", "datalad-public")
+    git("config", "--add", "remote.github.datalad-publish-depends", "backup")
+    git("config", "--add", "remote.github.datalad-publish-depends", "storage")
+    git("config", "--add", "remote.backup.datalad-publish-depends", "datalad-public")
+    git("config", "--add", "remote.datalad-public.datalad-publish-depends", "github")
+    git("config", "remote.storage.annex-uuid", "0-0")
+    assert builder.get_push_remotes() == ("master", ["datalad-public", "backup", "github"])
+    git("config", "remote.pushDefault", "backup")
+    assert builder.get_push_remotes() == ("master", ["github", "datalad-public", "backup"])
+    git("config", "branch.master.pushRemote", "datalad-public")
+    assert builder.get_push_remotes() == ("master", ["backup", "github", "datalad-public"])

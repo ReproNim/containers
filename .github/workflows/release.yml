@@ -1,0 +1,89 @@
+name: Release
+
+# Tag and release on GitHub the version which the topmost section of
+# CHANGELOG.md announces, as soon as it gets into master.  On pull requests
+# only check that such a release could be made.  See CONTRIBUTING.md.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - CHANGELOG.md
+      - CITATION.cff
+  pull_request:
+    paths:
+      - CHANGELOG.md
+      - CITATION.cff
+      - scripts/changelog-release
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      released: ${{ steps.version.outputs.released }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Find out the version to release
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(scripts/changelog-release)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "$version is already released: nothing to do"
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "$version is not released yet"
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check and show the notes of the release
+        if: steps.version.outputs.released == 'false'
+        run: |
+          scripts/changelog-release --check --notes "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+  release:
+    needs: check
+    if: >-
+      needs.check.outputs.released == 'false'
+      && github.event_name != 'pull_request'
+      && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          scripts/changelog-release --check --notes "$RUNNER_TEMP/notes.md"
+          # could be there already if a prior run failed to make the release
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            # annotated, as the prior ones, so it gets followed on fetch/push;
+            # verbatim to keep the lines of markdown headings
+            git tag -a -F "$RUNNER_TEMP/notes.md" --cleanup=verbatim "$VERSION"
+            git push origin "refs/tags/$VERSION"
+          fi
+          gh release create "$VERSION" --verify-tag --title "$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+
+# vim:set et sts=2:
