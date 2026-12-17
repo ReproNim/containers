@@ -337,13 +337,24 @@ class Builder:
 
     @staticmethod
     def get_docker_tag_records(dh: str) -> list[dict[str, Any]]:
-        """Return records for the (most recent) tags of `dh` on Docker Hub,
-        or for all tags of `dh` in another registry (e.g. ghcr.io/owner/name)"""
+        """Return records for all tags of `dh` on Docker Hub, or in another
+        registry (e.g. ghcr.io/owner/name)"""
         # registry host (e.g. ghcr.io) if first component has "."
         if "." in dh.split("/", 1)[0]:
             return get_oci_tag_records(dh)
-        r = retry_get(f"https://registry.hub.docker.com/v2/repositories/{dh}/tags")
-        return cast("list[dict[str, Any]]", r.json()["results"])
+        url: Optional[str] = (
+            f"https://registry.hub.docker.com/v2/repositories/{dh}/tags?page_size=100"
+        )
+        records: list[dict[str, Any]] = []
+        # results are paginated (only 10 per page by default), most recently
+        # updated first.  We need all of them since the tags we look for
+        # (e.g. of an LTS series via version_regex) might not be among the
+        # most recent ones
+        while url:
+            page = retry_get(url).json()
+            records += page["results"]
+            url = page.get("next")
+        return records
 
     @staticmethod
     def get_docker_repositories(namespace: str, full:bool = True) -> Generator[str, None, None]:
