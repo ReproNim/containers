@@ -8,12 +8,11 @@ Over 720 commits since 1.20260903.0.
 
 - MRIQC 26.1.1 (`bids-mriqc`): upstream had no stable release between 24.0.2
   of 2024 and 26.0.0 of November 2026 ([#175](https://github.com/ReproNim/containers/issues/175))
-- New versions of BIDS-Apps and ReproNim containers: fmriprep (25.2.6–26.0.0),
+- New versions of BIDS-Apps, ReproNim and other containers: fmriprep (25.2.6–26.0.0),
   qsiprep (26.1.0–26.2.0), qsirecon (26.0.1), xcp-d (26.3.0), aslprep
   (26.1.0), nibabies (26.0.x), hippunfold (2.x), petprep (0.1.0),
   fmripost-aroma/phase/rapidtide (26.0.0), freesurfer (8.2.0-unstable), rshrf
-  (1.8.0),
-  bids-validator (3.0.2–3.1.1), heudiconv (1.5.1, 1.7.0), reprostim
+  (1.8.0), bids-validator (3.0.2–3.1.1), heudiconv (1.5.1, 1.7.0), reprostim
   (0.7.37–0.7.39), and others
 - 14 more `bids-*` containers, now that converters and tools listed on the
   BIDS website are taken in addition to BIDS-Apps, also from ghcr.io:
@@ -27,17 +26,19 @@ Over 720 commits since 1.20260903.0.
 - NeuroDesk rebuilt about 50 images under the same version: those files have
   new content.  9 image files which NeuroDesk no longer lists were removed
 - `bids-fmriprep-20-2` (20.2.8) and `brainiak-rtcloudtest` (1.5) were rebuilt
-  as `.sif`, same versions as before
+  as `.sif`, same versions as before.  `images/bids/bids-fmriprep--20.2.8.sing`
+  was removed: workflows which hard-code that path need updating
 
 ### Fixed and removed containers
 
-- 9 NeuroDesk containers pointed to an older version after NeuroDesk rebuilt
-  it, and now point to the latest one again: `neurodesk-bidscoin` (4.6.2),
+- 9 NeuroDesk containers on master pointed, some only in the recent weeks and
+  `-bidscoin` and `-mfcsc` already in 1.20260903.0, to an older version after
+  NeuroDesk rebuilt it.  They point to the latest one again: `neurodesk-bidscoin` (4.6.2),
   `-brainles-preprocessing` (0.8.0), `-deepdisco` (20251008.1.0), `-lesymap`
   (0.0.0.9222), `-lstai` (1.2.0), `-mfcsc` (1.1), `-synthseg` (8.2.1),
   `-vesselboost` (2.0.64), `-webknossos` (5.2.0)
-- Containers for which NeuroDesk no longer lists any image, and which thus
-  had no image file, were removed ([#172](https://github.com/ReproNim/containers/issues/172)): `neurodesk-delphi`, `-exploreasl`,
+- Containers for which NeuroDesk no longer lists any image, and whose image
+  files were thus removed (now or before), were removed ([#172](https://github.com/ReproNim/containers/issues/172)): `neurodesk-delphi`, `-exploreasl`,
   `-vesselapp`
 
 ### Architectures
@@ -60,15 +61,19 @@ Over 720 commits since 1.20260903.0.
   would have been missed, and its image was not rebuilt as `.sif` with the
   others
 - `create_singularities` registers NeuroDesk containers based on all the
-  images we have, not on what was downloaded in a run: a container points to
+  listed images we have, not on what was downloaded in a run: a container points to
   the latest version (compared numerically) and is removed when no image is
   left for it
-- Pre-release tags such as `-dev`, `-beta`, `-RC` are skipped for all images
+- Pre-release tags such as `-dev`, `-beta`, `-RC` are now also skipped, for
+  all images
 - NeuroDesk downloads are retried on failure; a failure to list AIND images no
   longer fails the entire run; log output is timestamped
 - Added `CONTRIBUTING.md` on how to get a BIDS App added, tests for
   `create_singularities` helpers, and a Zenodo DOI
 - README demo uses top-level `rawbids/` instead of `sourcedata/raw`
+- Releases are made by merging their section of this file into `master`: a
+  GitHub workflow tags and publishes them, and `create_singularities --push`
+  carries the tags to the other siblings (see `CONTRIBUTING.md`)
 
 ---
 
