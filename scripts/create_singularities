@@ -91,7 +91,9 @@ log = logging.getLogger(__name__)
 # (so we can still run/register them via our generic call-fmt) -- anything
 # else in a flavor string is assumed to denote a non-default architecture,
 # which `singularity_cmd` cannot yet select among, so such images are
-# downloaded/kept but not registered as datalad containers (see TODO below).
+# downloaded/kept but not registered as datalad containers.
+# TODO: register arch-specific images too once singularity_cmd supports
+# selecting the appropriate architecture image
 KNOWN_RUNNABLE_FLAVOR_MODIFIERS = frozenset({"gpu"})
 
 
@@ -215,6 +217,9 @@ def get_tag_archs(tag_record: dict[str, Any]) -> Optional[set[str]]:
     return archs
 
 
+NEURODESK_FAMILY = "neurodesk"
+
+
 @dataclass
 class NeuroDeskSingularityImage:
     container: str
@@ -225,6 +230,43 @@ class NeuroDeskSingularityImage:
     # None for the default (amd64, no modifiers) build; otherwise an
     # underscore-joined string of flavor parts, e.g. "gpu" or "arm64".
     flavor: Optional[str] = None
+
+    @classmethod
+    def from_container(cls, container: str) -> NeuroDeskSingularityImage:
+        """Parse the name of a container as NeuroDesk lists it:
+        name[_flavor...]_version_date"""
+        parts = container.split('_')
+        if len(parts) < 3:
+            raise ValueError(
+                f"Expected at least 3 '_'-separated parts (name, version, date), "
+                f"optionally with one or more flavor parts in between "
+                f"(name[_flavor...]_version_date), "
+                f"but got {len(parts)} in {container!r}"
+            )
+        return cls(
+            container=container,
+            name=parts[0],
+            version=parts[-2],
+            date=parts[-1],
+            urls=[
+                f'https://neurocontainers.neurodesk.workers.dev/{container}.simg'
+            ],
+            flavor="_".join(parts[1:-2]) or None,
+        )
+
+    @property
+    def imagename(self) -> str:
+        """Name of our image file, without extension"""
+        imagename = get_imagename(self.name, NEURODESK_FAMILY, self.version)
+        if self.flavor:
+            imagename += f"_{self.flavor}"
+        return imagename
+
+    @property
+    def containername(self) -> str:
+        """Name of the datalad container: a flavor (e.g. "gpu") gets its
+        own (e.g. neurodesk-toolbox-gpu), alongside the default one"""
+        return get_familyname(self.name, NEURODESK_FAMILY, familysuf=self.flavor)
 
 
 def plan_neurodesk_registrations(
@@ -335,28 +377,7 @@ class Builder:
         # look like afni_21.2.00_20210714 categories:functional imaging,
         # for now we disregard the metadata
         for l in r.text.splitlines():
-            container = l.split()[0]
-            parts = container.split('_')
-            if len(parts) < 3:
-                raise ValueError(
-                    f"Expected at least 3 '_'-separated parts (name, version, date), "
-                    f"optionally with one or more flavor parts in between "
-                    f"(name[_flavor...]_version_date), "
-                    f"but got {len(parts)} in {container!r} from line {l!r}"
-                )
-            name = parts[0]
-            version, date = parts[-2], parts[-1]
-            flavor = "_".join(parts[1:-2]) or None
-            yield NeuroDeskSingularityImage(
-                container=container,
-                name=name,
-                version=version,
-                date=date,
-                urls=[
-                    f'https://neurocontainers.neurodesk.workers.dev/{container}.simg'
-                ],
-                flavor=flavor,
-            )
+            yield NeuroDeskSingularityImage.from_container(l.split()[0])
 
     def add_neurodesk_singularity_images(
         self,
@@ -364,32 +385,24 @@ class Builder:
         # We add all the images which are listed and we do not have yet, and
         # register as datalad containers only the ones of the latest
         # versions, see plan_neurodesk_registrations
-        all_imgs = list(self.get_neurodesk_images())[::-1]
+        all_imgs = list(self.get_neurodesk_images())
         if len(all_imgs) < 100:
             raise AssertionError(
                 "Expected at least 100 NeuroDesk images, got %d" % len(all_imgs)
             )
 
         ds = dl.Dataset(self.repo_dir)
-        outdir = self.images_dir / 'neurodesk'
+        outdir = self.images_dir / NEURODESK_FAMILY
         outdir.mkdir(parents=True, exist_ok=True)
 
         existing_img_files = list(outdir.glob("*.simg"))
         known_img_files = []
-        # name of a container -> images (and their files) we have for it.
-        # Only for the flavors we can run: a "gpu" flavor gets registered
-        # under its own name (e.g. neurodesk-toolbox-gpu), alongside the
-        # default (cpu) one, so both are usable.
-        # TODO: register arch-specific images too once singularity_cmd
-        # supports selecting the appropriate architecture image
+        # name of a container -> images (and their files) we have for it
         available: dict[str, list[tuple[NeuroDeskSingularityImage, str]]] = {}
         added = []
         for img in all_imgs:
             log.info("neurodesk <- singularity %s", img.container)
-            imgname = get_imagename(img.name, 'neurodesk', img.version)
-            if img.flavor:
-                imgname += f"_{img.flavor}"
-            imagefile = Path(str(outdir / imgname) + ".simg")
+            imagefile = Path(str(outdir / img.imagename) + ".simg")
             known_img_files.append(imagefile)
 
             to_download = False
@@ -495,16 +508,10 @@ class Builder:
                 added.append(str(imagefile))
 
             if is_runnable_flavor(img.flavor):
-                cname = get_familyname(
-                    img.name, 'neurodesk',
-                    familysuf=img.flavor.replace("_", "-") if img.flavor else None,
-                )
-                available.setdefault(cname, []).append(
+                available.setdefault(img.containername, []).append(
                     (img, str(imagefile.relative_to(self.repo_dir)))
                 )
 
-        # Which containers to point to another image or to remove: decided
-        # from all the images we have, not only the ones added in this run
         registered = self.get_registered_neurodesk_containers()
         to_register, to_remove = plan_neurodesk_registrations(available, registered)
         if added:
@@ -512,7 +519,7 @@ class Builder:
             ds.save(path=added,
                     message=f"Add {len(added)} NeuroDesk images with {len(to_register)} registered")
         # A truncated list of images from NeuroDesk should not make us drop
-        # the images and containers en masse
+        # the containers (and, below, their images) en masse
         if len(to_remove) > (max_remove := max(20, len(registered) // 10)):
             raise RuntimeError(
                 f"Refusing to remove {len(to_remove)} (more than {max_remove}) "
@@ -542,7 +549,7 @@ class Builder:
         paths to their images"""
         r = self.runcmd(
             "git", "config", "-z", "-f", ".datalad/config",
-            "--get-regexp", r"^datalad\.containers\.neurodesk-.*\.image$",
+            "--get-regexp", rf"^datalad\.containers\.{NEURODESK_FAMILY}-.*\.image$",
             capture_output=True, text=True,
             check=False,
         )
@@ -821,14 +828,9 @@ def select_last_version_tag(
         # skip those for now
         good_versions: dict[str, str] = {}
         for v, (_, tag) in versions.items():
-            if not (
-                re.search(r"[ab][0-9]+$", v)
-                or re.search(r"rc[0-9]*$", v)
-                or "master" in v
-            ):
-                m = re.match(r"(([Vv]|version-|release-|)([0-9]{1,10}\..*))", v)
-                if m:
-                    good_versions[m[3]] = tag
+            m = re.match(r"(([Vv]|version-|release-|)([0-9]{1,10}\..*))", v)
+            if m and not is_prerelease(m[3]) and "master" not in v:
+                good_versions[m[3]] = tag
         if good_versions:
             k = max(good_versions, key=version_key)
             return (k, good_versions[k])
@@ -882,32 +884,55 @@ def natural_key(text: str) -> tuple[tuple[int, int, str], ...]:
     )
 
 
+# Numbers a version starts with, e.g. 1.0.2 of 1.0.2rc1 or of v1.0.2_cuda-12
+VERSION_NUMBERS_REGEX = re.compile(r"[vV]?([0-9]+(?:\.[0-9]+)*)")
+# What follows those numbers in a pre-release, e.g. rc1, a2, -beta, .dev3
+PRERELEASE_REGEX = re.compile(
+    r"[._-]?(a|b|rc|alpha|beta|dev|pre)[0-9]*$", flags=re.IGNORECASE
+)
+
+
+def split_version(vstr: str) -> Optional[tuple[tuple[int, ...], str]]:
+    """Split a version into the numbers it starts with and the rest.
+    None if it does not start with a number."""
+    m = VERSION_NUMBERS_REGEX.match(vstr)
+    if not m:
+        return None
+    return tuple(int(c) for c in m[1].split(".")), vstr[m.end():]
+
+
+def is_prerelease(vstr: str) -> bool:
+    """Whether the version is of a pre-release, e.g. 1.0rc1, 2.1.1a2, 1.0-dev"""
+    split = split_version(vstr)
+    return bool(split and PRERELEASE_REGEX.match(split[1]))
+
+
 def version_key(vstr: str) -> tuple[int, tuple[int, ...], int, tuple[tuple[int, int, str], ...]]:
     """Key to sort versions (of tags on Docker Hub, of NeuroDesk images),
     oldest first.
 
     - Numeric components are compared as numbers (0.1.8 < 0.1.14), and a
       leading "v" is ignored.
-    - Pre-releases (1.0rc1, 2.1.1a2) are older than the release (1.0), and
-      anything else after the numbers (1.0.0.post1, 1.0-1) is newer.
-    - Versions which are dates (20260603, 20251008.1.0) are older than the
-      "proper" ones (1.0.0): we assume that a project which has both started
-      with the dates.
+    - Pre-releases (see `is_prerelease`) are older than the release (1.0),
+      and anything else after the numbers (1.0.0.post1, 1.0-1) is newer.
+    - Versions which are dates, i.e. start with YYYYMMDD (20260603,
+      20251008.1.0, but not 2024.06.12), are older than the "proper" ones
+      (1.0.0): we assume that a project which has both started with the
+      dates.
     - Versions which do not start with a number (r2166, chen.2024.04.19)
       are older than any which does.
     """
-    m = re.match(r"[vV]?([0-9]+(?:\.[0-9]+)*)", vstr)
-    if not m:
+    split = split_version(vstr)
+    if not split:
         return (0, (), 0, natural_key(vstr))
-    numbers = tuple(int(c) for c in m[1].split("."))
-    rest = vstr[m.end():]
+    numbers, rest = split
     if not rest:
         rank = 1
-    elif re.match(r"[._-]?(a|b|rc|alpha|beta|dev|pre)[0-9]*$", rest, flags=re.I):
+    elif is_prerelease(vstr):
         rank = 0
     else:
         rank = 2
-    is_date = re.fullmatch(r"(19|20)[0-9]{6}", m[1].split(".")[0])
+    is_date = re.fullmatch(r"(19|20)[0-9]{6}", str(numbers[0]))
     return (1 if is_date else 2, numbers, rank, natural_key(rest))
 
 
@@ -918,7 +943,7 @@ def get_familyname(repoid: str, family: str, familysuf: Optional[str]=None) -> s
     name = name.replace("_", "-")
     familyname = f"{family}-{name}"
     if familysuf:
-        familyname += f"-{familysuf}"
+        familyname += "-" + familysuf.replace("_", "-")
     return familyname
 
 

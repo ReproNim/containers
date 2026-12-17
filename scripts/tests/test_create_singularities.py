@@ -352,71 +352,90 @@ def test_prepare_docker_image_name(tmp_path: Path) -> None:
     assert image.docker_uri == "docker://ghcr.io/allenneuraldynamics/aind-ephys-pipeline-base:1.5.3"
 
 
-def neurodesk_image(container: str) -> Any:
-    """NeuroDesk image for a container named as in their log.txt"""
-    parts = container.split("_")
-    return cs.NeuroDeskSingularityImage(
-        container=container, name=parts[0], version=parts[-2], date=parts[-1],
-        urls=[], flavor="_".join(parts[1:-2]) or None,
-    )
-
-
-# All are as they were listed by NeuroDesk, in their order (sorted as strings)
+# Each is in the expected order, oldest first.  NeuroDesk ones are as they
+# were listed by NeuroDesk
 @pytest.mark.ai_generated
 @pytest.mark.parametrize(
-    "containers,expected",
+    "versions",
     [
-        (["afni_21.2.00_20210714"], "21.2.00"),
-        # not the last one listed
-        (["brats_0.1.13_20261009", "brats_0.1.14_20261013", "brats_0.1.8_20260821"], "0.1.14"),
-        (["qsmxt_13.2.0_20261202", "qsmxt_9.8.0_20260429"], "13.2.0"),
-        # an older version was rebuilt later
-        (["lesymap_0.0.0.9221_20261014", "lesymap_0.0.0.9222_20250730"], "0.0.0.9222"),
-        (["synthseg_8.2.0_20261025", "synthseg_8.2.1_20260916"], "8.2.1"),
-        (
-            [
-                "vesselboost_2.0.2_20261016", "vesselboost_2.0.20_20260413",
-                "vesselboost_2.0.5_20261024", "vesselboost_2.0.64_20260909",
-                "vesselboost_2.0.9_20260402",
-            ],
-            "2.0.64",
-        ),
-        (["matlabruntime_2024b_20260521", "matlabruntime_2025b_20260606",
-          "matlabruntime_2026a_20260521"], "2026a"),
-        # not starting with a number are older
-        (["cat12_12.9_20250307", "cat12_26.0.3_20261105", "cat12_26.0.rc3_20260521",
-          "cat12_r1933_20220128", "cat12_r2166_20230601"], "26.0.3"),
-        (["dsistudio_2020.10_20210109", "dsistudio_2026.7.25_20260928",
-          "dsistudio_chen.2024.04.19_20240426"], "2026.7.25"),
-        (["x_r1933_20220128", "x_r2166_20230601"], "r2166"),
-        (["x_r999_20220128", "x_r1000_20230601"], "r1000"),
+        # numbers are compared as numbers
+        ["0.1.8", "0.1.13", "0.1.14"],  # brats
+        ["9.8.0", "13.2.0"],  # qsmxt
+        ["2.0.2", "2.0.5", "2.0.9", "2.0.20", "2.0.64"],  # vesselboost
+        ["2024b", "2025b", "2026a"],  # matlabruntime
+        ["3.0.2", "3.0.2_cuda-9.0", "3.0.2_cuda-11.2.2"],
         # leading v is ignored
-        (["x_v0.2.10_20240101", "x_v0.2.3_20230101"], "v0.2.10"),
-        (["x_1.2_20240101", "x_v1.3_20250101"], "v1.3"),
+        ["v0.2.3", "v0.2.10"],
+        ["1.2", "v1.3"],
         # pre-releases are older than the release, the rest is newer
-        (["dafne_2.1.1_20260101", "dafne_2.1.1a2_20250101"], "2.1.1"),
-        (["x_1.0_20260101", "x_1.0rc1_20250101", "x_1.0rc10_20250201"], "1.0"),
-        (["x_1.0a10_20250301", "x_1.0a2_20250101"], "1.0a10"),
-        (["x_1.0.0_20250101", "x_1.0.0.post1_20250201"], "1.0.0.post1"),
-        # all are dates (possibly with more)
-        (["deepdisco_20251008_20261013", "deepdisco_20251008.1.0_20260921"], "20251008.1.0"),
+        ["2.1.1a2", "2.1.1"],  # dafne
+        ["1.0a2", "1.0a10", "1.0rc1", "1.0rc10", "1.0", "1.0-1", "1.0.post1"],
+        ["1.5.0-dev", "1.5.0"],
+        # not starting with a number are older
+        ["r1933", "r2166", "12.9", "26.0.rc3", "26.0.3"],  # cat12
+        ["chen.2024.04.19", "2020.10", "2026.7.25"],  # dsistudio
+        ["r999", "r1000"],
         # dates are older than "proper" versions
-        (["dwidenoise2_1.0.0_20261012", "dwidenoise2_20260603_20260604"], "1.0.0"),
+        ["20251008", "20251008.1.0"],  # deepdisco
+        ["20260603", "1.0.0"],  # dwidenoise2
     ],
 )
-def test_plan_neurodesk_registrations_latest(containers: list[str], expected: str) -> None:
-    for cc in containers, containers[::-1]:
-        to_register, to_remove = cs.plan_neurodesk_registrations(
-            {"neurodesk-x": [(neurodesk_image(c), c) for c in cc]}, {}
-        )
-        assert to_register["neurodesk-x"].split("_")[-2] == expected
-        assert not to_remove
+def test_version_key(versions: list[str]) -> None:
+    assert sorted(versions[::-1], key=cs.version_key) == versions
+
+
+@pytest.mark.ai_generated
+@pytest.mark.parametrize(
+    "version,expected",
+    [
+        ("1.0rc1", True),
+        ("1.0rc", True),
+        ("2.1.1a2", True),
+        ("1.0-dev", True),
+        ("0.2.8-beta", True),
+        ("1.0", False),
+        ("1.0.post1", False),
+        ("3.0.2_cuda-11.2.1", False),
+        ("7.4.1-unstable", False),
+        ("latest", False),
+    ],
+)
+def test_is_prerelease(version: str, expected: bool) -> None:
+    assert cs.is_prerelease(version) is expected
+
+
+@pytest.mark.ai_generated
+@pytest.mark.parametrize(
+    "container,name,flavor,version,date,imagename,containername",
+    [
+        ("afni_21.2.00_20210714", "afni", None, "21.2.00", "20210714",
+         "neurodesk-afni--21.2.00", "neurodesk-afni"),
+        ("spinalcordtoolbox_gpu_7.3.3_20260904", "spinalcordtoolbox", "gpu", "7.3.3",
+         "20260904", "neurodesk-spinalcordtoolbox--7.3.3_gpu", "neurodesk-spinalcordtoolbox-gpu"),
+        ("x_gpu_arm64_1.0_20260904", "x", "gpu_arm64", "1.0", "20260904",
+         "neurodesk-x--1.0_gpu_arm64", "neurodesk-x-gpu-arm64"),
+    ],
+)
+def test_neurodesk_image_from_container(
+    container: str, name: str, flavor: Optional[str], version: str, date: str,
+    imagename: str, containername: str,
+) -> None:
+    img = cs.NeuroDeskSingularityImage.from_container(container)
+    assert (img.name, img.flavor, img.version, img.date) == (name, flavor, version, date)
+    assert img.imagename == imagename
+    assert img.containername == containername
+    assert img.urls == [f"https://neurocontainers.neurodesk.workers.dev/{container}.simg"]
+    with pytest.raises(ValueError):
+        cs.NeuroDeskSingularityImage.from_container("afni_21.2.00")
 
 
 @pytest.mark.ai_generated
 def test_plan_neurodesk_registrations() -> None:
     def avail(*containers: str) -> list[tuple[Any, str]]:
-        return [(neurodesk_image(c), f"images/neurodesk/{c}.simg") for c in containers]
+        return [
+            (cs.NeuroDeskSingularityImage.from_container(c), f"images/neurodesk/{c}.simg")
+            for c in containers
+        ]
 
     available = {
         # registered one is of an older version which was rebuilt
