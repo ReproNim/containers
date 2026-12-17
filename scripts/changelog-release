@@ -46,6 +46,31 @@ def get_release(changelog: str) -> tuple[str, str]:
     return version, notes
 
 
+def unwrap(text: str) -> str:
+    """Join the lines of paragraphs and of list items: GitHub renders line
+    breaks in the notes of a release as they are"""
+    lines: list[str] = []
+    in_code = False
+    for line in text.splitlines():
+        fence = line.lstrip().startswith("```")
+        continues = (
+            lines
+            and lines[-1].strip()
+            and line.strip()
+            and not in_code
+            and not fence
+            and not lines[-1].lstrip().startswith(("#", "```", "|"))
+            and not re.match(r"\s*([-*+]|[0-9]+[.)])\s|\s*[#|]", line)
+        )
+        if fence:
+            in_code = not in_code
+        if continues:
+            lines[-1] += " " + line.strip()
+        else:
+            lines.append(line)
+    return "\n".join(lines) + "\n"
+
+
 def get_citation_version(citation: str) -> str:
     m = re.search(r"^version:\s*['\"]?([^'\"\s]+)", citation, flags=re.M)
     if not m:
@@ -57,6 +82,10 @@ def main() -> None:
     topdir = Path(__file__).resolve().parent.parent
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--notes", type=Path, help="file to write the notes of the release to")
+    parser.add_argument(
+        "--unwrap", action="store_true",
+        help="join the lines of paragraphs in the notes, for a release on GitHub",
+    )
     parser.add_argument(
         "--check", action="store_true",
         help="also check that the release is ready to be made: that CITATION.cff has its version",
@@ -73,7 +102,7 @@ def main() -> None:
     except ValueError as e:
         sys.exit(f"ERROR: {e}")
     if args.notes:
-        args.notes.write_text(notes)
+        args.notes.write_text(unwrap(notes) if args.unwrap else notes)
     print(version)
 
 

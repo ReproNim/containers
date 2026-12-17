@@ -38,7 +38,7 @@ jobs:
         run: |
           version=$(scripts/changelog-release)
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          if gh release view "$version" >/dev/null 2>&1; then
+          if gh release view "$version" >/dev/null; then
             echo "$version is already released: nothing to do"
             echo "released=true" >> "$GITHUB_OUTPUT"
           else
@@ -49,7 +49,7 @@ jobs:
       - name: Check and show the notes of the release
         if: steps.version.outputs.released == 'false'
         run: |
-          scripts/changelog-release --check --notes "$RUNNER_TEMP/notes.md"
+          scripts/changelog-release --check --unwrap --notes "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md"
 
   release:
@@ -58,6 +58,7 @@ jobs:
       needs.check.outputs.released == 'false'
       && github.event_name != 'pull_request'
       && github.ref == 'refs/heads/master'
+      && github.repository == 'ReproNim/containers'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -73,7 +74,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.check.outputs.version }}
         run: |
+          # another run could have made it while this one waited for its turn
+          if gh release view "$VERSION" >/dev/null; then
+            echo "$VERSION is already released: nothing to do"
+            exit 0
+          fi
+          # as in CHANGELOG.md for the tag, and with the lines of paragraphs
+          # joined for the release, where line breaks are rendered as they are
           scripts/changelog-release --check --notes "$RUNNER_TEMP/notes.md"
+          scripts/changelog-release --unwrap --notes "$RUNNER_TEMP/release-notes.md"
           # could be there already if a prior run failed to make the release
           if ! git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then
             git config user.name "github-actions[bot]"
@@ -84,6 +93,6 @@ jobs:
             git push origin "refs/tags/$VERSION"
           fi
           gh release create "$VERSION" --verify-tag --title "$VERSION" \
-            --notes-file "$RUNNER_TEMP/notes.md"
+            --notes-file "$RUNNER_TEMP/release-notes.md"
 
 # vim:set et sts=2:

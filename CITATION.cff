@@ -50,4 +50,22 @@ keywords:
   - datalad
   - containers
   - singularity
-version: 0.20240201.0
+version: 1.20261217.0
+# TODO: uncomment, and set cff-version above to the one which got it (1.3.0
+# is planned), when `funding` gets released in the Citation File Format:
+# https://github.com/citation-file-format/citation-file-format/pull/598
+# funding:
+#   - funder:
+#       name: National Institutes of Health
+#       ror: 'https://ror.org/01cwqze88'
+#     award:
+#       title: 'ReproNim: A Center for Reproducible Neuroimaging Computation'
+#       number: P41EB019936
+#       url: 'https://reporter.nih.gov/project-details/11336141'
+#   - funder:
+#       name: National Institutes of Health
+#       ror: 'https://ror.org/01cwqze88'
+#     award:
+#       title: 'DANDI: Distributed Archives for Neurophysiology Data Integration'
+#       number: R24MH117295
+#       url: 'https://reporter.nih.gov/project-details/9795271'

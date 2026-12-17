@@ -510,6 +510,9 @@ def test_get_push_remotes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
         repo_dir=tmp_path, images_dir=tmp_path / "images", tmp_dir=tmp_path, githubids=set()
     )
     assert builder.get_push_remotes() == ("master", [])
+    # as git does if nothing says where to push
+    git("remote", "add", "origin", "https://example.com/origin")
+    assert builder.get_push_remotes() == ("master", ["origin"])
     git("config", "branch.master.remote", "github")
     # not a git remote (yet): has no URL
     assert builder.get_push_remotes() == ("master", [])

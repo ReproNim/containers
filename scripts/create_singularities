@@ -357,7 +357,8 @@ class Builder:
 
     def get_push_remotes(self) -> tuple[str, list[str]]:
         """Return the current branch and the git remotes it gets pushed to
-        by `datalad push`: the one `git push` would use, preceded by the
+        by `datalad push`: the one `git push` would use (`origin` if none is
+        configured), preceded by the
         ones it depends on to be pushed first (datalad-publish-depends),
         recursively.  Without those which are not git remotes (have no URL,
         e.g. special remotes of git-annex)."""
@@ -388,6 +389,8 @@ class Builder:
             if (remote := config("--get", key)):
                 add(remote[0])
                 break
+        else:
+            add("origin")
         return branch, remotes
 
     @staticmethod
