@@ -227,6 +227,100 @@ class NeuroDeskSingularityImage:
     flavor: Optional[str] = None
 
 
+# Call format with which we register NeuroDesk images
+NEURODESK_CALL_FMT = "{img_dspath}/scripts/singularity_cmd run {img} {cmd}"
+
+
+def natural_key(text: str) -> tuple[tuple[int, int, str], ...]:
+    """Key to sort strings with the numbers in them compared as numbers"""
+    return tuple(
+        (0, int(t), "") if t.isdigit() else (1, 0, t)
+        for t in re.findall(r"[0-9]+|[^0-9]+", text)
+    )
+
+
+def neurodesk_version_key(version: str) -> tuple[Any, ...]:
+    """Key to sort versions of NeuroDesk images of a tool, oldest first.
+
+    Numeric components are compared as numbers (0.1.8 < 0.1.14; NeuroDesk
+    lists them sorted as strings), a leading "v" is ignored, pre-releases
+    (1.0rc1, 2.1.1a2) are older than the release and anything else after
+    the numbers (1.0.0.post1) is newer.  Versions which do not start with
+    a number (e.g. r2166, chen.2024.04.19) are considered to be older than
+    any which does.
+    """
+    m = re.match(r"[vV]?([0-9]+(?:\.[0-9]+)*)", version)
+    if not m:
+        return (0, (), 0, natural_key(version))
+    rest = version[m.end():]
+    if not rest:
+        rank = 1
+    elif re.match(r"[._-]?(a|b|rc|alpha|beta|dev|pre)[0-9]*$", rest, flags=re.I):
+        rank = 0
+    else:
+        rank = 2
+    return (1, tuple(int(c) for c in m[1].split(".")), rank, natural_key(rest))
+
+
+def is_date_version(version: str) -> bool:
+    """Whether version is a date (YYYYMMDD), possibly with more components
+    after it, e.g. 20260603 or 20251008.1.0"""
+    return bool(re.match(r"(19|20)[0-9]{6}(\.|$)", version))
+
+
+def select_latest_neurodesk_image(
+    images: list[NeuroDeskSingularityImage],
+) -> NeuroDeskSingularityImage:
+    """Select the image of the latest version among the images of the same
+    tool (and flavor).
+
+    We cannot go by the order in which NeuroDesk lists them (sorted as
+    strings), nor by the dates of the builds (older versions get rebuilt),
+    so we go by the version.  Only if a tool mixes dates and "proper"
+    versions (e.g. 20260603 and then 1.0.0), which we cannot compare, the
+    most recently built one is taken.
+    """
+    if len({is_date_version(img.version) for img in images}) > 1:
+        return max(images, key=lambda img: (img.date, neurodesk_version_key(img.version)))
+    return max(images, key=lambda img: (neurodesk_version_key(img.version), img.date))
+
+
+def plan_neurodesk_registrations(
+    available: dict[str, list[tuple[NeuroDeskSingularityImage, str]]],
+    registered: dict[str, str],
+) -> tuple[dict[str, str], list[str]]:
+    """Decide which NeuroDesk containers to (re)register and which to remove.
+
+    Registration is decided from the entire state, not from what happened
+    to be downloaded in this run: otherwise a rebuild of an older version
+    takes the registration over from the latest one, and removal of an
+    image no longer listed by NeuroDesk leaves a container without an image.
+
+    Parameters
+    ----------
+    available
+      For a name of a container, images (and paths to their files) which
+      NeuroDesk lists and which we have.
+    registered
+      For a name of a container already registered, path to its image.
+      Must have only NeuroDesk containers.
+
+    Returns
+    -------
+    Mapping from the names of the containers to (re)register to the paths
+    of their images, and the list of names of the containers to remove
+    since there is no image for them any longer.
+    """
+    to_register: dict[str, str] = {}
+    for cname, images in available.items():
+        latest = select_latest_neurodesk_image([img for img, _ in images])
+        path = next(p for img, p in images if img is latest)
+        if registered.get(cname) != path:
+            to_register[cname] = path
+    to_remove = sorted(set(registered).difference(available))
+    return to_register, to_remove
+
+
 @dataclass
 class Builder:
     repo_dir: Path
@@ -312,9 +406,9 @@ class Builder:
     def add_neurodesk_singularity_images(
         self,
     ) -> None:
-        # AFAIK they are sorted by version and we need to add
-        # datalad-container one only to the latest version.
-        # For the others -- check if image file exists and if not -- add
+        # We add all the images which are listed and we do not have yet, and
+        # register as datalad containers only the ones of the latest
+        # versions, see plan_neurodesk_registrations
         all_imgs = list(self.get_neurodesk_images())[::-1]
         if len(all_imgs) < 100:
             raise AssertionError(
@@ -327,10 +421,14 @@ class Builder:
 
         existing_img_files = list(outdir.glob("*.simg"))
         known_img_files = []
-        # (name, flavor) combos already registered (latest version wins,
-        # since all_imgs is in latest-to-oldest order for a given combo)
-        prior_imgs: set[tuple[str, Optional[str]]] = set()
-        added, registered = [], 0
+        # name of a container -> images (and their files) we have for it.
+        # Only for the flavors we can run: a "gpu" flavor gets registered
+        # under its own name (e.g. neurodesk-toolbox-gpu), alongside the
+        # default (cpu) one, so both are usable.
+        # TODO: register arch-specific images too once singularity_cmd
+        # supports selecting the appropriate architecture image
+        available: dict[str, list[tuple[NeuroDeskSingularityImage, str]]] = {}
+        added = []
         for img in all_imgs:
             log.info("neurodesk <- singularity %s", img.container)
             imgname = get_imagename(img.name, 'neurodesk', img.version)
@@ -441,35 +539,31 @@ class Builder:
                     )
                 added.append(str(imagefile))
 
-                # Register container with datalad if this is the first/latest
-                # version of this (name, flavor) combo. A "gpu" flavor gets
-                # registered under its own name (e.g. neurodesk-toolbox-gpu),
-                # alongside the default (cpu) one, so both are usable.
-                # TODO: register arch-specific images too once singularity_cmd
-                # supports selecting the appropriate architecture image
-                if not is_runnable_flavor(img.flavor):
-                    pass  # skip datalad containers-add for non-default arch
-                elif (key := (img.name, img.flavor)) not in prior_imgs:
-                    prior_imgs.add(key)
-                    registered += 1
-                    log.info(" <- register %s %s (flavor=%s)", img.name, img.version, img.flavor)
-                    self.runcmd(
-                        "datalad",
-                        "containers-add",
-                        get_familyname(
-                            img.name, 'neurodesk',
-                            familysuf=img.flavor.replace("_", "-") if img.flavor else None,
-                        ),
-                        "-i",
-                        str(imagefile),
-                        "--update",
-                        "--call-fmt",
-                        "{img_dspath}/scripts/singularity_cmd run {img} {cmd}",
-                    )
+            if is_runnable_flavor(img.flavor):
+                cname = get_familyname(
+                    img.name, 'neurodesk',
+                    familysuf=img.flavor.replace("_", "-") if img.flavor else None,
+                )
+                available.setdefault(cname, []).append(
+                    (img, str(imagefile.relative_to(self.repo_dir)))
+                )
+
+        # Which containers to point to another image or to remove: decided
+        # from all the images we have, not only the ones added in this run
+        registered = self.get_registered_neurodesk_containers()
+        to_register, to_remove = plan_neurodesk_registrations(available, registered)
         if added:
             ds.repo.set_metadata(files=added, add={'distribution-restrictions': 'out-of-space'})
             ds.save(path=added,
-                    message=f"Add {len(added)} NeuroDesk images with {registered} registered")
+                    message=f"Add {len(added)} NeuroDesk images with {len(to_register)} registered")
+        # A truncated list of images from NeuroDesk should not make us drop
+        # the images and containers en masse
+        if len(to_remove) > (max_remove := max(20, len(registered) // 10)):
+            raise RuntimeError(
+                f"Refusing to remove {len(to_remove)} (more than {max_remove}) "
+                f"NeuroDesk containers which have no listed image: "
+                f"{' '.join(to_remove)}"
+            )
         if (stale_img_files := set(existing_img_files).difference(known_img_files)):
             for stale_img_file in stale_img_files:
                 log.warning(
@@ -478,6 +572,35 @@ class Builder:
                 stale_img_file.unlink()
             ds.save(path=stale_img_files,
                     message=f"Remove {len(stale_img_files)} stale NeuroDesk images")
+        for cname, image in to_register.items():
+            log.info(" <- register %s with %s", cname, image)
+            self.runcmd(
+                "datalad", "containers-add", cname, "-i", image, "--update",
+                "--call-fmt", NEURODESK_CALL_FMT,
+            )
+        for cname in to_remove:
+            # image itself is already gone or was just removed as stale
+            log.warning(
+                "NeuroDesk container %s has no image any longer, removing it", cname
+            )
+            self.runcmd("datalad", "containers-remove", cname)
+
+    def get_registered_neurodesk_containers(self) -> dict[str, str]:
+        """Return names of the registered NeuroDesk containers with the
+        paths to their images"""
+        r = self.runcmd(
+            "git", "config", "-z", "-f", ".datalad/config",
+            "--get-regexp", r"^datalad\.containers\.neurodesk-.*\.image$",
+            capture_output=True, text=True,
+            check=False,
+        )
+        if r.returncode not in (0, 1):  # 1 if there is none
+            r.check_returncode()
+        registered = {}
+        for rec in filter(None, r.stdout.split("\0")):
+            key, image = rec.split("\n", 1)
+            registered[key.split(".")[2]] = image
+        return registered
 
     def prepare_docker_image(
         self, dh: str, version_tag: str, version_pure: str, family: str,
