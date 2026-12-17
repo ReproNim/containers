@@ -352,7 +352,7 @@ def test_prepare_docker_image_name(tmp_path: Path) -> None:
     assert image.docker_uri == "docker://ghcr.io/allenneuraldynamics/aind-ephys-pipeline-base:1.5.3"
 
 
-def nd(container: str) -> Any:
+def neurodesk_image(container: str) -> Any:
     """NeuroDesk image for a container named as in their log.txt"""
     parts = container.split("_")
     return cs.NeuroDeskSingularityImage(
@@ -406,13 +406,13 @@ def nd(container: str) -> Any:
 )
 def test_select_latest_neurodesk_image(containers: list[str], expected: str) -> None:
     for cc in containers, containers[::-1]:
-        assert cs.select_latest_neurodesk_image([nd(c) for c in cc]).version == expected
+        assert cs.select_latest_neurodesk_image([neurodesk_image(c) for c in cc]).version == expected
 
 
 @pytest.mark.ai_generated
 def test_plan_neurodesk_registrations() -> None:
     def avail(*containers: str) -> list[tuple[Any, str]]:
-        return [(nd(c), f"images/neurodesk/{c}.simg") for c in containers]
+        return [(neurodesk_image(c), f"images/neurodesk/{c}.simg") for c in containers]
 
     available = {
         # registered one is of an older version which was rebuilt
