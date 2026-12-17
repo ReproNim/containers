@@ -398,15 +398,19 @@ def neurodesk_image(container: str) -> Any:
         (["x_1.0_20260101", "x_1.0rc1_20250101", "x_1.0rc10_20250201"], "1.0"),
         (["x_1.0a10_20250301", "x_1.0a2_20250101"], "1.0a10"),
         (["x_1.0.0_20250101", "x_1.0.0.post1_20250201"], "1.0.0.post1"),
-        # all are dates (possibly with more): compared as versions
+        # all are dates (possibly with more)
         (["deepdisco_20251008_20261013", "deepdisco_20251008.1.0_20260921"], "20251008.1.0"),
-        # date and then a "proper" version: the most recently built
+        # dates are older than "proper" versions
         (["dwidenoise2_1.0.0_20261012", "dwidenoise2_20260603_20260604"], "1.0.0"),
     ],
 )
-def test_select_latest_neurodesk_image(containers: list[str], expected: str) -> None:
+def test_plan_neurodesk_registrations_latest(containers: list[str], expected: str) -> None:
     for cc in containers, containers[::-1]:
-        assert cs.select_latest_neurodesk_image([neurodesk_image(c) for c in cc]).version == expected
+        to_register, to_remove = cs.plan_neurodesk_registrations(
+            {"neurodesk-x": [(neurodesk_image(c), c) for c in cc]}, {}
+        )
+        assert to_register["neurodesk-x"].split("_")[-2] == expected
+        assert not to_remove
 
 
 @pytest.mark.ai_generated

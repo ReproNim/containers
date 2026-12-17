@@ -227,64 +227,6 @@ class NeuroDeskSingularityImage:
     flavor: Optional[str] = None
 
 
-# Call format with which we register NeuroDesk images
-NEURODESK_CALL_FMT = "{img_dspath}/scripts/singularity_cmd run {img} {cmd}"
-
-
-def natural_key(text: str) -> tuple[tuple[int, int, str], ...]:
-    """Key to sort strings with the numbers in them compared as numbers"""
-    return tuple(
-        (0, int(t), "") if t.isdigit() else (1, 0, t)
-        for t in re.findall(r"[0-9]+|[^0-9]+", text)
-    )
-
-
-def neurodesk_version_key(version: str) -> tuple[Any, ...]:
-    """Key to sort versions of NeuroDesk images of a tool, oldest first.
-
-    Numeric components are compared as numbers (0.1.8 < 0.1.14; NeuroDesk
-    lists them sorted as strings), a leading "v" is ignored, pre-releases
-    (1.0rc1, 2.1.1a2) are older than the release and anything else after
-    the numbers (1.0.0.post1) is newer.  Versions which do not start with
-    a number (e.g. r2166, chen.2024.04.19) are considered to be older than
-    any which does.
-    """
-    m = re.match(r"[vV]?([0-9]+(?:\.[0-9]+)*)", version)
-    if not m:
-        return (0, (), 0, natural_key(version))
-    rest = version[m.end():]
-    if not rest:
-        rank = 1
-    elif re.match(r"[._-]?(a|b|rc|alpha|beta|dev|pre)[0-9]*$", rest, flags=re.I):
-        rank = 0
-    else:
-        rank = 2
-    return (1, tuple(int(c) for c in m[1].split(".")), rank, natural_key(rest))
-
-
-def is_date_version(version: str) -> bool:
-    """Whether version is a date (YYYYMMDD), possibly with more components
-    after it, e.g. 20260603 or 20251008.1.0"""
-    return bool(re.match(r"(19|20)[0-9]{6}(\.|$)", version))
-
-
-def select_latest_neurodesk_image(
-    images: list[NeuroDeskSingularityImage],
-) -> NeuroDeskSingularityImage:
-    """Select the image of the latest version among the images of the same
-    tool (and flavor).
-
-    We cannot go by the order in which NeuroDesk lists them (sorted as
-    strings), nor by the dates of the builds (older versions get rebuilt),
-    so we go by the version.  Only if a tool mixes dates and "proper"
-    versions (e.g. 20260603 and then 1.0.0), which we cannot compare, the
-    most recently built one is taken.
-    """
-    if len({is_date_version(img.version) for img in images}) > 1:
-        return max(images, key=lambda img: (img.date, neurodesk_version_key(img.version)))
-    return max(images, key=lambda img: (neurodesk_version_key(img.version), img.date))
-
-
 def plan_neurodesk_registrations(
     available: dict[str, list[tuple[NeuroDeskSingularityImage, str]]],
     registered: dict[str, str],
@@ -313,8 +255,9 @@ def plan_neurodesk_registrations(
     """
     to_register: dict[str, str] = {}
     for cname, images in available.items():
-        latest = select_latest_neurodesk_image([img for img, _ in images])
-        path = next(p for img, p in images if img is latest)
+        # by version, not by the order in which NeuroDesk lists them (sorted
+        # as strings) or by the date of the build (older versions get rebuilt)
+        _, path = max(images, key=lambda ip: (version_key(ip[0].version), ip[0].date))
         if registered.get(cname) != path:
             to_register[cname] = path
     to_remove = sorted(set(registered).difference(available))
@@ -337,6 +280,18 @@ class Builder:
             "SINGULARITY_TMPDIR": str(self.tmp_dir),
         }
         return subprocess.run(args, **kwargs)
+
+    def containers_add(self, name: str, image: str, run_opts: str = "") -> None:
+        """Register (or point to another image) the container `name`, to be
+        run via our scripts/singularity_cmd, with `run_opts` passed to the
+        image before the command"""
+        self.runcmd(
+            "datalad", "containers-add", name, "-i", image, "--update",
+            "--call-fmt",
+            "{img_dspath}/scripts/singularity_cmd run {img} "
+            + (f"{run_opts} " if run_opts else "")
+            + "{cmd}",
+        )
 
     @staticmethod
     def get_docker_tag_records(dh: str) -> list[dict[str, Any]]:
@@ -574,10 +529,7 @@ class Builder:
                     message=f"Remove {len(stale_img_files)} stale NeuroDesk images")
         for cname, image in to_register.items():
             log.info(" <- register %s with %s", cname, image)
-            self.runcmd(
-                "datalad", "containers-add", cname, "-i", image, "--update",
-                "--call-fmt", NEURODESK_CALL_FMT,
-            )
+            self.containers_add(cname, image)
         for cname in to_remove:
             # image itself is already gone or was just removed as stale
             log.warning(
@@ -654,20 +606,11 @@ class Builder:
             )
             if not register:
                 return
-            base_opts = ' '
-            if familyname == 'bids-mriqc':
-                # need to explicitly specify option to avoid use of datalad inside
-                # ref: https://github.com/ReproNim/containers/issues/131
-                base_opts = ' --no-datalad-get '
-            self.runcmd(
-                "datalad",
-                "containers-add",
-                familyname,
-                "-i",
-                str(imagefile),
-                "--update",
-                "--call-fmt",
-                "{img_dspath}/scripts/singularity_cmd run {img}" + base_opts + "{cmd}",
+            # need to explicitly specify option to avoid use of datalad inside
+            # ref: https://github.com/ReproNim/containers/issues/131
+            self.containers_add(
+                familyname, str(imagefile),
+                run_opts="--no-datalad-get" if familyname == 'bids-mriqc' else "",
             )
             # TODO: later make it work with updating existing one. We will not
             # be able to use containers-add --update since original URL is
@@ -931,12 +874,41 @@ def select_other_arch_tags(
     return tags
 
 
-def version_key(vstr: str) -> tuple[int, tuple[int, ...], str]:
-    m = re.match(r"[0-9]+(?:[._][0-9]+)*", vstr)
-    if m:
-        return (0, tuple(int(c) for c in m[0].split(".")), vstr[m.end() :])
+def natural_key(text: str) -> tuple[tuple[int, int, str], ...]:
+    """Key to sort strings with the numbers in them compared as numbers"""
+    return tuple(
+        (0, int(t), "") if t.isdigit() else (1, 0, t)
+        for t in re.findall(r"[0-9]+|[^0-9]+", text)
+    )
+
+
+def version_key(vstr: str) -> tuple[int, tuple[int, ...], int, tuple[tuple[int, int, str], ...]]:
+    """Key to sort versions (of tags on Docker Hub, of NeuroDesk images),
+    oldest first.
+
+    - Numeric components are compared as numbers (0.1.8 < 0.1.14), and a
+      leading "v" is ignored.
+    - Pre-releases (1.0rc1, 2.1.1a2) are older than the release (1.0), and
+      anything else after the numbers (1.0.0.post1, 1.0-1) is newer.
+    - Versions which are dates (20260603, 20251008.1.0) are older than the
+      "proper" ones (1.0.0): we assume that a project which has both started
+      with the dates.
+    - Versions which do not start with a number (r2166, chen.2024.04.19)
+      are older than any which does.
+    """
+    m = re.match(r"[vV]?([0-9]+(?:\.[0-9]+)*)", vstr)
+    if not m:
+        return (0, (), 0, natural_key(vstr))
+    numbers = tuple(int(c) for c in m[1].split("."))
+    rest = vstr[m.end():]
+    if not rest:
+        rank = 1
+    elif re.match(r"[._-]?(a|b|rc|alpha|beta|dev|pre)[0-9]*$", rest, flags=re.I):
+        rank = 0
     else:
-        return (1, (), vstr)
+        rank = 2
+    is_date = re.fullmatch(r"(19|20)[0-9]{6}", m[1].split(".")[0])
+    return (1 if is_date else 2, numbers, rank, natural_key(rest))
 
 
 # Use familysuf to add smth like "LTS" or alike
