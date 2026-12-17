@@ -26,7 +26,8 @@ Over 720 commits since 1.20260903.0.
   existing ones (~580 new image files)
 - NeuroDesk rebuilt about 50 images under the same version: those files have
   new content.  9 image files which NeuroDesk no longer lists were removed
-- `brainiak-rtcloudtest` 1.5 was rebuilt as `.sif`
+- `bids-fmriprep-20-2` (20.2.8) and `brainiak-rtcloudtest` (1.5) were rebuilt
+  as `.sif`, same versions as before
 
 ### Fixed and removed containers
 
@@ -56,8 +57,8 @@ Over 720 commits since 1.20260903.0.
   Docker Hub (e.g. ghcr.io)
 - `create_singularities` now considers all tags of an image on Docker Hub, not
   only the 10 most recently updated: updates in the fmriprep 20.2 LTS series
-  would have been missed.  The next run rebuilds fmriprep 20.2.8 as `.sif`
-  and points `bids-fmriprep-20-2` to it
+  would have been missed, and its image was not rebuilt as `.sif` with the
+  others
 - `create_singularities` registers NeuroDesk containers based on all the
   images we have, not on what was downloaded in a run: a container points to
   the latest version (compared numerically) and is removed when no image is
