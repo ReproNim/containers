@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.20261216.0 (2026-12-16)
+## 1.20261217.0 (2026-12-17)
 
-696 commits since 1.20260903.0.
+Over 720 commits since 1.20260903.0.
 
 ### New and updated containers
 
@@ -22,19 +22,22 @@
 - New families for extracellular electrophysiology (#182): `nwb-neuroconv`,
   20 `spikeinterface-*` images (spike sorters and jupyterlab), and 5
   `aind-ephys-*` images of the AIND ephys pipeline
-- 111 newly registered NeuroDesk containers and many new versions of the
+- 104 newly registered NeuroDesk containers and many new versions of the
   existing ones (~580 new image files)
 - NeuroDesk rebuilt about 50 images under the same version: those files have
   new content.  9 image files which NeuroDesk no longer lists were removed
 - `brainiak-rtcloudtest` 1.5 was rebuilt as `.sif`
 
-### Known issues
+### Fixed and removed containers
 
-- Registered containers whose image NeuroDesk no longer lists have no image
-  file: `neurodesk-exploreasl` (was usable in 1.20260903.0), and the newly
-  registered `neurodesk-spinalcordtoolbox-gpu`, `-b0map`, `-arfiproc`,
-  `-afib1`, `-acsrss`, `-openreconacsrss`, `-openreconslicegrappa`; as before,
-  also `neurodesk-vesselapp` and `neurodesk-delphi`
+- 9 NeuroDesk containers pointed to an older version after NeuroDesk rebuilt
+  it, and now point to the latest one again: `neurodesk-bidscoin` (4.6.2),
+  `-brainles-preprocessing` (0.8.0), `-deepdisco` (20251008.1.0), `-lesymap`
+  (0.0.0.9222), `-lstai` (1.2.0), `-mfcsc` (1.1), `-synthseg` (8.2.1),
+  `-vesselboost` (2.0.64), `-webknossos` (5.2.0)
+- Containers for which NeuroDesk no longer lists any image, and which thus
+  had no image file, were removed (#172): `neurodesk-delphi`, `-exploreasl`,
+  `-vesselapp`
 
 ### Architectures
 
@@ -43,9 +46,9 @@
   clones updated during that time should update again
 - Images explicitly tagged for other architectures (e.g.
   `bids-mriqc--26.1.1-arm64.sif`) and non-default "flavors" of NeuroDesk
-  images are kept but not registered; `gpu` flavors are registered under their
-  own names (e.g. `neurodesk-spinalcordtoolbox-gpu`).  How to expose the rest
-  is discussed in #175
+  images are kept but not registered; `gpu` flavors get registered under their
+  own names (`neurodesk-NAME-gpu`), but NeuroDesk lists none at the moment.
+  How to expose the rest is discussed in #175
 
 ### Infrastructure / scripts
 
@@ -55,6 +58,11 @@
   only the 10 most recently updated: updates in the fmriprep 20.2 LTS series
   would have been missed.  The next run rebuilds fmriprep 20.2.8 as `.sif`
   and points `bids-fmriprep-20-2` to it
+- `create_singularities` registers NeuroDesk containers based on all the
+  images we have, not on what was downloaded in a run: a container points to
+  the latest version (compared numerically) and is removed when no image is
+  left for it
+- Pre-release tags such as `-dev`, `-beta`, `-RC` are skipped for all images
 - NeuroDesk downloads are retried on failure; a failure to list AIND images no
   longer fails the entire run; log output is timestamped
 - Added `CONTRIBUTING.md` on how to get a BIDS App added, tests for
