@@ -1356,3 +1356,6 @@
 [datalad "containers.neurodesk-enigmatoolbox"]
 	image = images/neurodesk/neurodesk-enigmatoolbox--3.0.1.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-neurovue"]
+	image = images/neurodesk/neurodesk-neurovue--0.2.15.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
