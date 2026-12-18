@@ -1135,7 +1135,7 @@
 	image = images/bids/bids-skullduggery--0.0.7.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-wsidicomizer"]
-	image = images/neurodesk/neurodesk-wsidicomizer--0.32.0.simg
+	image = images/neurodesk/neurodesk-wsidicomizer--0.33.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-valis"]
 	image = images/neurodesk/neurodesk-valis--1.2.0.simg
