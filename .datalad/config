@@ -1380,3 +1380,6 @@
 [datalad "containers.neurodesk-usagi"]
 	image = images/neurodesk/neurodesk-usagi--1.4.3.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-whiterabbit"]
+	image = images/neurodesk/neurodesk-whiterabbit--1.0.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
