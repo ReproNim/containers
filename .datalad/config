@@ -1371,3 +1371,6 @@
 [datalad "containers.neurodesk-groundworkers"]
 	image = images/neurodesk/neurodesk-groundworkers--0.19.1.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-ohdsihades"]
+	image = images/neurodesk/neurodesk-ohdsihades--1.23.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
