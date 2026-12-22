@@ -36,7 +36,7 @@
 	image = images/bids/bids-fmriprep--26.0.0.sif
 [datalad "containers.bids-freesurfer"]
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
-	image = images/bids/bids-freesurfer--8.2.0-unstable.sif
+	image = images/bids/bids-freesurfer--8.2.0-20251031.sif
 [datalad "containers.bids-hcppipelines"]
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 	image = images/bids/bids-hcppipelines--4.3.0-3.sif
