@@ -91,6 +91,12 @@ MRIQC_TAGS = [
         # pre-releases are not hidden by the architecture suffix
         ([tag("2.0rc1-amd64", "amd64"), tag("1.0", "amd64")], {}, ("1.0", "1.0")),
         ([tag("2.0rc1-arm64"), tag("2.0a1"), tag("master")], {}, None),
+        # bids/freesurfer: VERSION-unstable moves, VERSION-DATE is the release
+        (
+            [tag("8.2.0-unstable"), tag("8.2.0-20251031"), tag("8-unstable")],
+            {},
+            ("8.2.0-20251031", "8.2.0-20251031"),
+        ),
         # nothing for our architecture at all
         ([tag("2.0-arm64", "arm64"), tag("1.0-arm64", "arm64")], {}, None),
         ([tag("2.0-arm64", "arm64")], {}, None),
@@ -419,7 +425,7 @@ def test_version_key(versions: list[str]) -> None:
         ("1.0", False),
         ("1.0.post1", False),
         ("3.0.2_cuda-11.2.1", False),
-        ("7.4.1-unstable", False),
+        ("7.4.1-unstable", True),
         ("latest", False),
     ],
 )
