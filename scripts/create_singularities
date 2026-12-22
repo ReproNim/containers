@@ -957,7 +957,7 @@ def natural_key(text: str) -> tuple[tuple[int, int, str], ...]:
 VERSION_NUMBERS_REGEX = re.compile(r"[vV]?([0-9]+(?:\.[0-9]+)*)")
 # What follows those numbers in a pre-release, e.g. rc1, a2, -beta, .dev3
 PRERELEASE_REGEX = re.compile(
-    r"[._-]?(a|b|rc|alpha|beta|dev|pre)[0-9]*$", flags=re.IGNORECASE
+    r"[._-]?(a|b|rc|alpha|beta|dev|pre|unstable)[0-9]*$", flags=re.IGNORECASE
 )
 
 
