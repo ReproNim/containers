@@ -478,7 +478,7 @@
 	image = images/neurodesk/neurodesk-niimath--1.0.20261016.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.bids-qsirecon"]
-	image = images/bids/bids-qsirecon--26.0.1.sif
+	image = images/bids/bids-qsirecon--26.1.0.sif
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.bids-reproa"]
 	image = images/bids/bids-reproa--0.2.1.sif
