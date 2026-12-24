@@ -1386,3 +1386,6 @@
 [datalad "containers.neurodesk-biodiverse"]
 	image = images/neurodesk/neurodesk-biodiverse--6.0.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-clowder"]
+	image = images/neurodesk/neurodesk-clowder--0.1.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
