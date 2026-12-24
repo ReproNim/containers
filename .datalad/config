@@ -1392,3 +1392,6 @@
 [datalad "containers.neurodesk-nodeodm"]
 	image = images/neurodesk/neurodesk-nodeodm--3.6.2.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-pyfluxpro"]
+	image = images/neurodesk/neurodesk-pyfluxpro--3.4.24.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
