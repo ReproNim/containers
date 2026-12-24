@@ -1114,7 +1114,7 @@
 	image = images/neurodesk/neurodesk-omero--5.9.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-nextflow"]
-	image = images/neurodesk/neurodesk-nextflow--26.10.8.simg
+	image = images/neurodesk/neurodesk-nextflow--26.10.9.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-moosez"]
 	image = images/neurodesk/neurodesk-moosez--4.0.1.simg
