@@ -1497,3 +1497,6 @@
 [datalad "containers.neurodesk-myelin-water"]
 	image = images/neurodesk/neurodesk-myelin-water--0.2.20261225.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-noddi-webapp"]
+	image = images/neurodesk/neurodesk-noddi-webapp--0.10.20261220.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
