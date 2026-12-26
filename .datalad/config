@@ -1458,3 +1458,6 @@
 [datalad "containers.neurodesk-dsc-mri"]
 	image = images/neurodesk/neurodesk-dsc-mri--0.2.20261225.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-dwi2trx"]
+	image = images/neurodesk/neurodesk-dwi2trx--0.11.20261220.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
