@@ -1524,3 +1524,6 @@
 [datalad "containers.neurodesk-totalsegmentator-mr"]
 	image = images/neurodesk/neurodesk-totalsegmentator-mr--0.2.20261219.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-tumour-report"]
+	image = images/neurodesk/neurodesk-tumour-report--0.2.20261220.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
