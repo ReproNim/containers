@@ -1422,3 +1422,6 @@
 [datalad "containers.neurodesk-asl-perfusion"]
 	image = images/neurodesk/neurodesk-asl-perfusion--0.1.20261213.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-b1-b0-mapping"]
+	image = images/neurodesk/neurodesk-b1-b0-mapping--0.2.20261225.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
