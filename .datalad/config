@@ -1425,3 +1425,6 @@
 [datalad "containers.neurodesk-b1-b0-mapping"]
 	image = images/neurodesk/neurodesk-b1-b0-mapping--0.2.20261225.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-bison"]
+	image = images/neurodesk/neurodesk-bison--0.3.20261219.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
