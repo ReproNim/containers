@@ -1515,3 +1515,6 @@
 [datalad "containers.neurodesk-synthsr"]
 	image = images/neurodesk/neurodesk-synthsr--0.7.20261219.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-t1-mapping"]
+	image = images/neurodesk/neurodesk-t1-mapping--0.2.20261225.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
