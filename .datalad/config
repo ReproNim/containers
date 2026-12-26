@@ -1488,3 +1488,6 @@
 [datalad "containers.neurodesk-limbstack"]
 	image = images/neurodesk/neurodesk-limbstack--0.2.20261223.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-lst-ai"]
+	image = images/neurodesk/neurodesk-lst-ai--0.3.20261219.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
