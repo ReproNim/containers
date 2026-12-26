@@ -1503,3 +1503,6 @@
 [datalad "containers.neurodesk-pc-flow"]
 	image = images/neurodesk/neurodesk-pc-flow--0.2.20261225.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-r2star-iron"]
+	image = images/neurodesk/neurodesk-r2star-iron--0.2.20261225.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
