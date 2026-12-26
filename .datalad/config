@@ -1473,3 +1473,6 @@
 [datalad "containers.neurodesk-elastix-webapp"]
 	image = images/neurodesk/neurodesk-elastix-webapp--0.6.20261219.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-greedy"]
+	image = images/neurodesk/neurodesk-greedy--0.10.20261124.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
