@@ -1509,3 +1509,6 @@
 [datalad "containers.neurodesk-sdc"]
 	image = images/neurodesk/neurodesk-sdc--0.9.20261225.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-syncro-webapp"]
+	image = images/neurodesk/neurodesk-syncro-webapp--1.0.20261222.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
