@@ -1476,3 +1476,6 @@
 [datalad "containers.neurodesk-greedy"]
 	image = images/neurodesk/neurodesk-greedy--0.10.20261124.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-hippunfold"]
+	image = images/neurodesk/neurodesk-hippunfold--0.2.20261219.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
