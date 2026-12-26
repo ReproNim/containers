@@ -1494,3 +1494,6 @@
 [datalad "containers.neurodesk-mt-mri"]
 	image = images/neurodesk/neurodesk-mt-mri--0.2.20261225.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-myelin-water"]
+	image = images/neurodesk/neurodesk-myelin-water--0.2.20261225.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
