@@ -1450,7 +1450,7 @@
 	image = images/neurodesk/neurodesk-dce-mri--0.2.20261225.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-deface"]
-	image = images/neurodesk/neurodesk-deface--1.7.20261224.simg
+	image = images/neurodesk/neurodesk-deface--1.8.20261227.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-dixon-fat"]
 	image = images/neurodesk/neurodesk-dixon-fat--0.2.20261225.simg
