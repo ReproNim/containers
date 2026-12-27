@@ -490,7 +490,7 @@
 	image = images/neurodesk/neurodesk-dcm2niix--v1.0.20261029.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-brainnetviewer"]
-	image = images/neurodesk/neurodesk-brainnetviewer--1.7.20191031.simg
+	image = images/neurodesk/neurodesk-brainnetviewer--2.0.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-brainlifecli"]
 	image = images/neurodesk/neurodesk-brainlifecli--1.8.2.simg
