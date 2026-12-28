@@ -1533,3 +1533,6 @@
 [datalad "containers.neurodesk-gliomoda-webapp"]
 	image = images/neurodesk/neurodesk-gliomoda-webapp--0.3.20261226.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-spmbiasfield"]
+	image = images/neurodesk/neurodesk-spmbiasfield--26.10.01.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
