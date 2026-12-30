@@ -1536,3 +1536,6 @@
 [datalad "containers.neurodesk-spmbiasfield"]
 	image = images/neurodesk/neurodesk-spmbiasfield--26.10.01.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-ohdsihades-rstudio"]
+	image = images/neurodesk/neurodesk-ohdsihades-rstudio--1.23.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
