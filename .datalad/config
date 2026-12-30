@@ -631,7 +631,7 @@
 	image = images/neurodesk/neurodesk-qsmbly--0.33.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-datalad"]
-	image = images/neurodesk/neurodesk-datalad--1.8.0.simg
+	image = images/neurodesk/neurodesk-datalad--1.9.0.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-blender"]
 	image = images/neurodesk/neurodesk-blender--5.3.1.simg
