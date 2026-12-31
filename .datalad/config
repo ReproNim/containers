@@ -1402,7 +1402,7 @@
 	image = images/neurodesk/neurodesk-brain-extraction--0.7.20261230.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-brainchop"]
-	image = images/neurodesk/neurodesk-brainchop--0.2.20261219.simg
+	image = images/neurodesk/neurodesk-brainchop--0.2.20261230.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-degibbs"]
 	image = images/neurodesk/neurodesk-degibbs--0.5.20261219.simg
