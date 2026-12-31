@@ -1429,7 +1429,7 @@
 	image = images/neurodesk/neurodesk-bison--0.3.20261230.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-brainchomp"]
-	image = images/neurodesk/neurodesk-brainchomp--0.3.20261219.simg
+	image = images/neurodesk/neurodesk-brainchomp--0.3.20261230.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-browserqc"]
 	image = images/neurodesk/neurodesk-browserqc--1.8.20261225.simg
