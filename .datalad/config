@@ -1414,7 +1414,7 @@
 	image = images/neurodesk/neurodesk-ants-denoise--0.5.20261230.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-ants-webapp"]
-	image = images/neurodesk/neurodesk-ants-webapp--0.7.20261219.simg
+	image = images/neurodesk/neurodesk-ants-webapp--0.7.20261230.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
 [datalad "containers.neurodesk-aria-report"]
 	image = images/neurodesk/neurodesk-aria-report--0.2.20261219.simg
