@@ -1575,3 +1575,6 @@
 [datalad "containers.neurodesk-warptools"]
 	image = images/neurodesk/neurodesk-warptools--2.0.0dev41.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-relion-rocm"]
+	image = images/neurodesk/neurodesk-relion-rocm--5.1.1.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
