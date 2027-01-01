@@ -1545,3 +1545,6 @@
 [datalad "containers.neurodesk-tomviz"]
 	image = images/neurodesk/neurodesk-tomviz--3.1.1.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-cellpose3"]
+	image = images/neurodesk/neurodesk-cellpose3--3.1.1.3.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
