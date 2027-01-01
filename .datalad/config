@@ -1563,3 +1563,6 @@
 [datalad "containers.neurodesk-imod"]
 	image = images/neurodesk/neurodesk-imod--5.1.13.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-isonet"]
+	image = images/neurodesk/neurodesk-isonet--2.1.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
