@@ -1569,3 +1569,6 @@
 [datalad "containers.neurodesk-membrain-seg"]
 	image = images/neurodesk/neurodesk-membrain-seg--0.0.10.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-tomopy"]
+	image = images/neurodesk/neurodesk-tomopy--1.15.3.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
