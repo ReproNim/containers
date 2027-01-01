@@ -1572,3 +1572,6 @@
 [datalad "containers.neurodesk-tomopy"]
 	image = images/neurodesk/neurodesk-tomopy--1.15.3.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-warptools"]
+	image = images/neurodesk/neurodesk-warptools--2.0.0dev41.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
