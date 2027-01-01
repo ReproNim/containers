@@ -1554,3 +1554,6 @@
 [datalad "containers.neurodesk-cryodrgn"]
 	image = images/neurodesk/neurodesk-cryodrgn--4.3.2.simg
 	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
+[datalad "containers.neurodesk-drishti"]
+	image = images/neurodesk/neurodesk-drishti--3.2.0.simg
+	cmdexec = {img_dspath}/scripts/singularity_cmd run {img} {cmd}
